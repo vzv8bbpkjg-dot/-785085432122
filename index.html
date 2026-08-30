@@ -1,0 +1,10035 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width,initial-scale=1,
+      maximum-scale=1,user-scalable=no">
+
+<title>乙女ゲーム シナリオメーカー</title>
+
+<style>
+
+*{
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+}
+
+html,body{
+  margin:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:#08090c;
+  color:#fff;
+  font-family:
+    -apple-system,
+    BlinkMacSystemFont,
+    "Hiragino Kaku Gothic ProN",
+    "Yu Gothic",
+    sans-serif;
+}
+
+button,input,textarea,select{
+  font:inherit;
+}
+
+button{
+  cursor:pointer;
+}
+
+.screen{
+  position:absolute;
+  inset:0;
+  display:none;
+  overflow-y:auto;
+}
+
+.inner{
+  width:min(94%,760px);
+  margin:auto;
+  padding:20px 0 70px;
+}
+
+.card{
+  background:#19191d;
+  border:1px solid #303036;
+  border-radius:18px;
+  padding:16px;
+  margin-bottom:14px;
+}
+
+.header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:18px;
+}
+
+.header h1{
+  margin:0;
+  font-size:20px;
+}
+
+.backBtn{
+  border:1px solid #444;
+  background:#222228;
+  color:#fff;
+  border-radius:20px;
+  padding:8px 14px;
+}
+
+label{
+  display:block;
+  color:#aaa;
+  font-size:12px;
+  margin-bottom:7px;
+}
+
+input,
+textarea,
+select{
+  width:100%;
+  padding:12px;
+  border-radius:10px;
+  border:1px solid #3a3a40;
+  background:#101014;
+  color:#fff;
+  outline:none;
+}
+
+textarea{
+  min-height:0;
+  height:190px;
+  max-height:190px;
+  line-height:1.55;
+  font-size:13px;
+  resize:none;
+  overflow-y:auto;
+  white-space:pre-wrap;
+}
+
+.mainBtn,
+.subBtn{
+  width:100%;
+  border-radius:12px;
+  padding:13px;
+  margin-top:8px;
+}
+
+.mainBtn{
+  background:#a96f81;
+  border:1px solid #c18b9b;
+  color:#fff;
+}
+
+.subBtn{
+  background:#25252a;
+  border:1px solid #404047;
+  color:#fff;
+}
+
+.danger{
+  background:#51282f;
+}
+
+.small{
+  color:#999;
+  font-size:12px;
+  line-height:1.7;
+}
+
+
+/* =========================
+   TITLE
+========================= */
+
+#titleScreen{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+
+  background:
+    radial-gradient(
+      circle at center,
+      #765866,
+      #292027 45%,
+      #0d0d0f
+    );
+}
+
+.titleBox{
+  width:min(90%,430px);
+}
+
+.logoSub{
+  font-size:10px;
+  letter-spacing:6px;
+  opacity:.6;
+  margin-bottom:14px;
+}
+
+.logo{
+  font-size:31px;
+  line-height:1.7;
+  letter-spacing:4px;
+  margin-bottom:40px;
+}
+
+.titleBtn{
+  width:100%;
+  padding:16px;
+  margin:7px 0;
+  border-radius:30px;
+  border:1px solid rgba(255,255,255,.3);
+  background:rgba(255,255,255,.1);
+  color:#fff;
+}
+
+
+/* =========================
+   STORY LIST
+========================= */
+
+.storyCard{
+  position:relative;
+  background:#19191d;
+  border:1px solid #303036;
+  border-radius:17px;
+  padding:16px;
+  margin-bottom:14px;
+  overflow:hidden;
+}
+
+.storyCard.locked{
+  filter:none;
+}
+
+.lockedContent{
+  position:relative;
+}
+
+/* サムネイル・タイトル・説明だけをぼかす */
+
+.lockedContent.lockedInfo{
+  position:relative;
+  overflow:hidden;
+
+ filter:blur(60px);
+opacity:.08;
+  pointer-events:none;
+  user-select:none;
+
+  transform:scale(1.1);
+}
+
+.lockedContent.lockedInfo::after{
+  content:"";
+  position:absolute;
+  inset:-40px;
+
+  background:rgba(255,255,255,.97);
+
+  backdrop-filter:blur(35px);
+
+  border-radius:18px;
+
+  z-index:10;
+
+  pointer-events:none;
+}
+
+.lockOverlay{
+  position:absolute;
+  inset:0;
+  z-index:5;
+  pointer-events:none;
+
+
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+
+  background:rgba(5,5,8,.48);
+  backdrop-filter:blur(2px);
+
+  text-align:center;
+}
+
+.lockedActionButtons{
+  position:relative;
+  z-index:20;
+}
+
+.lockedActionButtons .editBtn,
+.lockedActionButtons .deleteBtn{
+  position:relative;
+  z-index:21;
+}
+
+.lockIcon{
+  font-size:35px;
+  margin-bottom:8px;
+}
+
+.lockText{
+  font-size:13px;
+  color:#ddd;
+}
+
+.lockDate{
+  margin-top:5px;
+  font-size:11px;
+  color:#999;
+}
+
+.storyThumbnail{
+  width:100%;
+  aspect-ratio:16 / 9;
+  border-radius:12px;
+  overflow:hidden;
+  background:#101014;
+  margin-bottom:14px;
+}
+
+.storyThumbnail img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.storyName{
+  font-size:18px;
+  margin-bottom:6px;
+}
+
+.storyDesc{
+  color:#999;
+  font-size:12px;
+  line-height:1.7;
+}
+
+.resumeBadge,
+.notificationBadge{
+  display:inline-block;
+  margin-top:8px;
+  padding:5px 9px;
+  border-radius:20px;
+  background:#5d4050;
+  color:#f2dce5;
+  font-size:11px;
+}
+
+.notificationBadge{
+  background:#493f26;
+  color:#ffeaa0;
+}
+
+
+/* =========================
+   FOLDER / NEW / CLEAR
+========================= */
+
+.newBadge{
+  display:inline-block;
+  margin-left:7px;
+  padding:4px 8px;
+  border-radius:999px;
+  background:#a96f81;
+  color:#fff;
+  font-size:10px;
+  font-weight:bold;
+  letter-spacing:1px;
+  vertical-align:middle;
+}
+
+.clearBadge{
+  display:inline-block;
+  margin-top:8px;
+  padding:5px 9px;
+  border-radius:20px;
+  background:#5b5140;
+  color:#ffe9a3;
+  font-size:11px;
+}
+
+.folderCard{
+  position:relative;
+  background:#19191d;
+  border:1px solid #303036;
+  border-radius:18px;
+  overflow:hidden;
+  margin-bottom:16px;
+}
+
+.folderCover{
+  display:block;
+  width:100%;
+  aspect-ratio:16/9;
+  border:0;
+  padding:0;
+  background:#101014;
+  cursor:pointer;
+}
+
+.folderCover img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+
+.folderCoverEmpty{
+  width:100%;
+  height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:48px;
+  background:linear-gradient(135deg,#5d4852,#15151a);
+}
+
+.folderInfo{
+  padding:14px 16px 16px;
+}
+
+.folderTitle{
+  font-size:19px;
+  font-weight:bold;
+  margin-bottom:5px;
+}
+
+.folderSub{
+  color:#999;
+  font-size:11px;
+}
+
+.folderOpenHint{
+  margin-top:9px;
+  color:#c18b9b;
+  font-size:11px;
+}
+
+.folderStoryList{
+  margin-top:10px;
+}
+
+.folderBack{
+  margin-bottom:14px;
+}
+
+/* =========================
+   THUMBNAIL
+========================= */
+
+.thumbnailPreview{
+  width:100%;
+  aspect-ratio:16 / 9;
+  border-radius:12px;
+  overflow:hidden;
+  background:#101014;
+  border:1px solid #303036;
+  margin-top:10px;
+  display:none;
+}
+
+.thumbnailPreview img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+
+/* =========================
+   FILE
+========================= */
+
+.fileButton{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:48px;
+  border-radius:10px;
+  background:#25252a;
+  border:1px solid #444;
+  color:#fff;
+  cursor:pointer;
+  text-align:center;
+}
+
+.fileButton input{
+  display:none;
+}
+
+
+/* =========================
+   SCENE
+========================= */
+
+.scene{
+  background:#141418;
+  border:1px solid #35353c;
+  border-radius:16px;
+  overflow:hidden;
+  margin-top:14px;
+}
+
+.sceneHead{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:13px 14px;
+  background:#222228;
+}
+
+.sceneBody{
+  padding:14px;
+}
+
+.sceneMedia{
+  background:#101014;
+  border:1px solid #303036;
+  border-radius:14px;
+  padding:13px;
+  margin-bottom:15px;
+}
+
+.sceneMediaTitle{
+  font-size:13px;
+  font-weight:bold;
+  margin-bottom:12px;
+}
+
+.mediaItem{
+  margin-bottom:14px;
+}
+
+.mediaItem:last-child{
+  margin-bottom:0;
+}
+
+.mediaPreview{
+  margin-top:9px;
+  display:none;
+  border-radius:10px;
+  overflow:hidden;
+  background:#000;
+}
+
+.mediaPreview img,
+.mediaPreview video{
+  display:block;
+  width:100%;
+  max-height:230px;
+  object-fit:contain;
+}
+
+
+/* =========================
+   DIALOGUE
+========================= */
+
+.dialogue{
+  background:#1d1d22;
+  border:1px solid #35353c;
+  border-radius:14px;
+  padding:14px;
+  margin-bottom:12px;
+}
+
+.dialogueHead{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:12px;
+}
+
+.dialogueNumber{
+  font-size:12px;
+  color:#aaa;
+  letter-spacing:1px;
+}
+
+.dialogueButtons{
+  display:flex;
+  gap:5px;
+}
+
+.dialogueButtons button{
+  width:34px;
+  height:32px;
+  padding:0;
+  border-radius:8px;
+  border:1px solid #444;
+  background:#29292f;
+  color:#fff;
+}
+
+.dialogueButtons .delete{
+  background:#51282f;
+}
+
+.sceneFooter{
+  display:flex;
+  gap:6px;
+  padding:0 14px 14px;
+}
+
+.sceneFooter button{
+  flex:1;
+  padding:10px;
+  border-radius:9px;
+  border:1px solid #3d3d44;
+  background:#25252a;
+  color:#fff;
+}
+
+
+/* =========================
+   GAME
+========================= */
+
+#gameScreen{
+  position:absolute;
+  inset:0;
+  display:none;
+  overflow:hidden;
+  background:#000;
+}
+
+#backgroundImage,
+#backgroundVideo{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+}
+
+#backgroundImage,
+#backgroundVideo{
+  display:none;
+}
+
+#sceneVideo{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:none;
+  z-index:5;
+  pointer-events:none;
+}
+
+#characterImage{
+  position:absolute;
+  left:50%;
+  bottom:0;
+  transform:translateX(-50%);
+  width:100%;
+  height:82%;
+  object-fit:contain;
+  object-position:center bottom;
+  z-index:7;
+  display:none;
+  pointer-events:none;
+}
+
+#shade{
+  position:absolute;
+  inset:0;
+  z-index:10;
+  pointer-events:none;
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(0,0,0,.05),
+      rgba(0,0,0,.12) 50%,
+      rgba(0,0,0,.7)
+    );
+}
+
+
+/* =========================
+   GAME TOP
+========================= */
+
+#gameTop{
+  position:absolute;
+  left:0;
+  right:0;
+  top:0;
+  z-index:20;
+
+  display:flex;
+  justify-content:space-between;
+
+  padding:
+    max(12px,env(safe-area-inset-top))
+    12px 8px;
+}
+
+.pill{
+  background:rgba(0,0,0,.45);
+  backdrop-filter:blur(10px);
+  padding:7px 12px;
+  border-radius:20px;
+  font-size:11px;
+}
+
+
+/* =========================
+   MESSAGE
+========================= */
+
+#message{
+  position:absolute;
+  left:10px;
+  right:10px;
+  bottom:
+    calc(
+      10px +
+      env(safe-area-inset-bottom)
+    );
+
+  min-height:145px;
+
+  padding:31px 18px 18px;
+
+  background:rgba(7,7,10,.9);
+
+  border:
+    1px solid
+    rgba(255,255,255,.18);
+
+  border-radius:18px;
+
+  backdrop-filter:blur(15px);
+
+  z-index:30;
+
+  cursor:pointer;
+}
+
+#name{
+  position:absolute;
+  top:-18px;
+  left:15px;
+  padding:7px 20px;
+  background:#a96f81;
+  border-radius:20px;
+  font-size:13px;
+}
+
+#text{
+  font-size:18px;
+  line-height:1.75;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+
+/* =========================
+   NARRATION / TYPEWRITER
+========================= */
+#message.narrationMode{
+  left:0;
+  right:0;
+  bottom:0;
+  min-height:0;
+  padding:0 24px calc(18vh + env(safe-area-inset-bottom));
+  background:transparent;
+  border:0;
+  border-radius:0;
+  backdrop-filter:none;
+  text-align:center;
+  cursor:pointer;
+}
+
+#message.narrationMode #text{
+  width:min(88vw,720px);
+  max-width:720px;
+  margin:0 auto;
+  font-size:16px;
+  line-height:1.9;
+  letter-spacing:.035em;
+  color:#f5f0e4;
+  text-align:left;
+  text-shadow:
+    0 2px 8px rgba(0,0,0,.95),
+    0 0 18px rgba(0,0,0,.85);
+}
+
+#message.narrationMode .tap{
+  right:50%;
+  transform:translateX(50%);
+  bottom:8vh;
+  color:#d6b45a;
+  opacity:.8;
+  letter-spacing:3px;
+  animation:narrationTap 1.5s ease-in-out infinite;
+}
+
+@keyframes narrationTap{
+  0%,100%{opacity:.35}
+  50%{opacity:1}
+}
+
+
+.tap{
+  position:absolute;
+  right:15px;
+  bottom:7px;
+  font-size:9px;
+  letter-spacing:2px;
+  opacity:.45;
+}
+
+
+/* =========================
+   PLAYER SETUP
+========================= */
+
+#playerSetupLayer{
+  position:absolute;
+  inset:0;
+  z-index:1300;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:rgba(0,0,0,.78);
+  backdrop-filter:blur(18px);
+}
+
+.playerSetupBox{
+  width:min(92%,440px);
+  max-height:90vh;
+  overflow:auto;
+  background:#19191d;
+  border:1px solid #444;
+  border-radius:23px;
+  padding:25px;
+}
+
+.playerSetupTitle{
+  text-align:center;
+  font-size:21px;
+  margin-bottom:8px;
+}
+
+.playerSetupDesc{
+  color:#aaa;
+  font-size:12px;
+  line-height:1.8;
+  text-align:center;
+  margin-bottom:20px;
+}
+
+.playerTagHelp{
+  margin-top:15px;
+  padding:12px;
+  border-radius:12px;
+  background:#222228;
+  border:1px solid #35353c;
+  color:#aaa;
+  font-size:11px;
+  line-height:1.8;
+}
+
+/* =========================
+   LOCK SCREEN
+========================= */
+
+#lockScreen{
+  position:absolute;
+  inset:0;
+  z-index:1000;
+  display:none;
+  overflow:hidden;
+  color:#fff;
+  background:#111;
+}
+
+#lockWallpaper{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.lockShade{
+  position:absolute;
+  inset:0;
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(0,0,0,.18),
+      rgba(0,0,0,.18) 45%,
+      rgba(0,0,0,.55)
+    );
+}
+
+.lockContent{
+  position:absolute;
+  inset:0;
+  z-index:2;
+}
+
+.lockDateTime{
+  position:absolute;
+  top:55px;
+  left:0;
+  right:0;
+  text-align:center;
+}
+
+.lockDate{
+  font-size:18px;
+  margin-bottom:2px;
+}
+
+.lockTime{
+  font-size:72px;
+  line-height:1;
+  font-weight:300;
+  letter-spacing:-3px;
+}
+
+.lockTopIcons{
+  position:absolute;
+  top:16px;
+  left:0;
+  right:0;
+  display:flex;
+  justify-content:space-between;
+  padding:0 18px;
+  font-size:12px;
+}
+
+.lockCamera{
+  position:absolute;
+  left:20px;
+  bottom:35px;
+
+  width:48px;
+  height:48px;
+
+  border:0;
+  border-radius:50%;
+
+  background:rgba(0,0,0,.35);
+  color:#fff;
+
+  backdrop-filter:blur(12px);
+
+  font-size:22px;
+}
+
+.lockMail{
+  position:absolute;
+  right:20px;
+  bottom:35px;
+
+  width:48px;
+  height:48px;
+
+  border:0;
+  border-radius:50%;
+
+  background:rgba(0,0,0,.35);
+  color:#fff;
+
+  backdrop-filter:blur(12px);
+
+  font-size:21px;
+}
+
+.lockHint{
+  position:absolute;
+  bottom:100px;
+  left:0;
+  right:0;
+  text-align:center;
+  font-size:11px;
+  opacity:.7;
+}
+
+.notificationArea{
+  position:absolute;
+  top:210px;
+  left:10px;
+  right:10px;
+  max-height:48vh;
+  overflow:auto;
+}
+
+.lockNotification{
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:12px;
+
+  width:100%;
+
+  padding:13px;
+
+  margin-bottom:8px;
+
+  text-align:left;
+
+  color:#fff;
+
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:17px;
+
+  background:rgba(35,35,40,.72);
+
+  backdrop-filter:blur(18px);
+
+  box-shadow:
+    0 8px 30px rgba(0,0,0,.25);
+}
+
+.notificationIcon{
+  width:42px;
+  height:42px;
+  flex:none;
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+
+  border-radius:11px;
+
+  background:#a96f81;
+
+  font-size:20px;
+}
+
+.notificationBody{
+  min-width:0;
+}
+
+.notificationApp{
+  font-size:10px;
+  opacity:.65;
+  margin-bottom:2px;
+}
+
+.notificationTitle{
+  font-size:14px;
+  font-weight:bold;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+
+.notificationText{
+  font-size:11px;
+  color:#ccc;
+  margin-top:2px;
+}
+
+
+/* =========================
+   NOTIFICATION DETAIL
+========================= */
+
+#notificationDetail{
+  position:absolute;
+  inset:0;
+  z-index:1100;
+  display:none;
+  align-items:center;
+  justify-content:center;
+
+  padding:20px;
+
+  background:rgba(0,0,0,.68);
+  backdrop-filter:blur(14px);
+}
+
+.notificationDetailBox{
+  width:min(92%,430px);
+
+  background:#19191d;
+  border:1px solid #444;
+
+  border-radius:23px;
+
+  padding:24px;
+
+  text-align:center;
+}
+
+.notificationDetailIcon{
+  font-size:42px;
+  margin-bottom:10px;
+}
+
+.notificationDetailTitle{
+  font-size:21px;
+  margin-bottom:9px;
+}
+
+.notificationDetailText{
+  color:#aaa;
+  font-size:12px;
+  line-height:1.8;
+  margin-bottom:18px;
+}
+
+
+/* =========================
+   PASSWORD
+========================= */
+
+#scenePasswordLayer{
+  position:absolute;
+  inset:0;
+  z-index:1300;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:rgba(0,0,0,.78);
+  backdrop-filter:blur(16px);
+}
+
+.scenePasswordBox{
+  width:min(92%,430px);
+  background:#19191d;
+  border:1px solid #555;
+  border-radius:23px;
+  padding:25px;
+  text-align:center;
+}
+
+.scenePasswordIcon{
+  font-size:38px;
+  margin-bottom:12px;
+}
+
+.scenePasswordQuestion{
+  font-size:17px;
+  line-height:1.8;
+  margin-bottom:18px;
+  white-space:pre-wrap;
+}
+
+.scenePasswordHint{
+  color:#999;
+  font-size:11px;
+  line-height:1.6;
+  margin-top:10px;
+  white-space:pre-wrap;
+}
+
+#passwordLayer{
+  position:absolute;
+  inset:0;
+  z-index:1200;
+  display:none;
+  align-items:center;
+  justify-content:center;
+
+  padding:20px;
+
+  background:rgba(0,0,0,.72);
+  backdrop-filter:blur(15px);
+}
+
+.passwordBox{
+  width:min(92%,430px);
+
+  background:#19191d;
+  border:1px solid #444;
+
+  border-radius:23px;
+
+  padding:25px;
+
+  text-align:center;
+}
+
+.passwordIcon{
+  font-size:35px;
+  margin-bottom:10px;
+}
+
+.passwordQuestion{
+  font-size:16px;
+  line-height:1.8;
+  margin-bottom:18px;
+  white-space:pre-wrap;
+}
+
+
+/* =========================
+   STORY START
+========================= */
+
+#storyStartLayer{
+  position:absolute;
+  inset:0;
+  z-index:900;
+  display:none;
+  align-items:center;
+  justify-content:center;
+
+  padding:20px;
+
+  background:
+    radial-gradient(
+      circle,
+      #765866,
+      #111
+    );
+}
+
+.storyStartBox{
+  width:min(92%,440px);
+  text-align:center;
+}
+
+.storyStartThumb{
+  width:100%;
+  aspect-ratio:16 / 9;
+  border-radius:18px;
+  overflow:hidden;
+  background:#111;
+  margin-bottom:20px;
+}
+
+.storyStartThumb img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.storyStartTitle{
+  font-size:25px;
+  letter-spacing:2px;
+  margin-bottom:10px;
+}
+
+.storyStartDesc{
+  color:#bbb;
+  font-size:12px;
+  line-height:1.8;
+  margin-bottom:22px;
+}
+
+
+/* =========================
+   CHOICE
+========================= */
+
+#choiceLayer{
+  position:absolute;
+  inset:0;
+  z-index:50;
+
+  display:none;
+
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+
+  gap:12px;
+  padding:20px;
+
+  background:rgba(0,0,0,.6);
+  backdrop-filter:blur(8px);
+}
+
+.choiceBtn{
+  width:min(92%,440px);
+
+  padding:16px;
+
+  border-radius:14px;
+
+  border:1px solid #555;
+
+  background:#202025;
+
+  color:#fff;
+}
+
+
+/* =========================
+   END
+========================= */
+
+#endLayer{
+  position:absolute;
+  inset:0;
+
+  z-index:100;
+
+  display:none;
+
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+
+  text-align:center;
+
+  padding:25px;
+
+  background:
+    radial-gradient(
+      circle,
+      #765866,
+      #111
+    );
+}
+
+#endTitle{
+  font-size:40px;
+  letter-spacing:5px;
+  margin-bottom:20px;
+}
+
+#endText{
+  white-space:pre-wrap;
+  line-height:2;
+  margin-bottom:30px;
+}
+
+
+/* =========================
+   TOAST
+========================= */
+
+#toast{
+  position:fixed;
+  left:50%;
+  bottom:25px;
+  transform:translateX(-50%);
+
+  z-index:5000;
+
+  background:rgba(30,30,35,.95);
+
+  border:1px solid #555;
+
+  border-radius:30px;
+
+  padding:11px 18px;
+
+  font-size:12px;
+
+  opacity:0;
+  pointer-events:none;
+
+  transition:.25s;
+}
+
+#toast.show{
+  opacity:1;
+}
+
+/* =========================
+   CHAT SCENE
+========================= */
+
+#chatSceneLayer{
+  position:absolute;
+  inset:0;
+  z-index:80;
+
+  display:none;
+  flex-direction:column;
+
+  background:#101014;
+  color:#fff;
+}
+
+
+/* =========================
+   CHAT HEADER
+========================= */
+
+.chatHeader{
+  flex:none;
+
+  height:58px;
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+
+  position:relative;
+
+  background:rgba(25,25,29,.96);
+
+  border-bottom:1px solid #303036;
+
+  font-size:16px;
+  font-weight:bold;
+
+  box-shadow:
+    0 2px 10px rgba(0,0,0,.25);
+}
+
+.chatHeaderBack{
+  position:absolute;
+  left:10px;
+
+  border:0;
+  background:none;
+
+  font-size:28px;
+  color:#fff;
+
+  width:42px;
+  height:42px;
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.chatHeaderName{
+  font-size:16px;
+  letter-spacing:.5px;
+  color:#fff;
+}
+
+
+/* =========================
+   CHAT MESSAGE AREA
+========================= */
+
+.chatMessages{
+  position:relative;
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+  flex:1;
+
+  overflow-y:auto;
+
+  padding:
+    18px
+    12px
+    28px;
+
+  background:
+    radial-gradient(
+      circle at top,
+      #292027 0%,
+      #151519 45%,
+      #101014 100%
+    );
+
+  scrollbar-width:none;
+}
+
+.chatMessages::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:rgba(0,0,0,.28);
+  pointer-events:none;
+  z-index:0;
+}
+.chatMessages > .chatRow{
+  position:relative;
+  z-index:1;
+}
+.chatMessages::-webkit-scrollbar{
+  display:none;
+}
+
+
+/* =========================
+   CHAT ROW
+========================= */
+
+.chatRow{
+  display:flex;
+
+  width:100%;
+
+  margin-bottom:13px;
+}
+
+.chatRow.left{
+  justify-content:flex-start;
+}
+
+.chatRow.right{
+  justify-content:flex-end;
+}
+
+
+/* =========================
+   CHAT NAME
+========================= */
+
+.chatBubbleArea{
+  max-width:78%;
+}
+
+.chatName{
+  font-size:10px;
+
+  color:#999;
+
+  margin:
+    0
+    0
+    4px
+    7px;
+}
+
+
+/* =========================
+   CHAT BUBBLE
+========================= */
+
+.chatBubble{
+  display:inline-block;
+
+  max-width:100%;
+
+  padding:
+    10px
+    13px;
+
+  border-radius:18px;
+
+  font-size:15px;
+
+  line-height:1.6;
+
+  white-space:pre-wrap;
+
+  word-break:break-word;
+
+  box-shadow:
+    0 2px 8px
+    rgba(0,0,0,.18);
+
+  transition:
+    transform .15s ease;
+}
+
+
+/* 左側 */
+
+.chatRow.left .chatBubble{
+  background:#24242a;
+
+  border:
+    1px solid
+    #3a3a40;
+
+  color:#fff;
+
+  border-top-left-radius:6px;
+}
+
+
+/* 右側 */
+
+.chatRow.right .chatBubble{
+  background:#a96f81;
+
+  border:
+    1px solid
+    #c18b9b;
+
+  color:#fff;
+
+  border-top-right-radius:6px;
+}
+
+
+/* =========================
+   CHAT TEXT
+========================= */
+
+.chatBubbleText{
+  white-space:pre-wrap;
+  font-size:13px;
+  line-height:1.65;
+  overflow-wrap:anywhere;
+}
+
+
+/* =========================
+   CHAT IMAGE
+========================= */
+
+.chatBubble.hasImage{
+  padding:4px;
+
+  overflow:hidden;
+
+  background:#24242a;
+}
+
+.chatBubbleImage{
+  display:block;
+
+  width:100%;
+
+  max-width:240px;
+
+  max-height:320px;
+
+  object-fit:cover;
+
+  border-radius:14px;
+}
+
+.chatBubble.hasImage .chatBubbleText{
+  padding:
+    7px
+    8px
+    6px;
+}
+
+
+/* 右側画像 */
+
+.chatRow.right
+.chatBubble.hasImage{
+  background:#a96f81;
+}
+
+
+/* =========================
+   CHAT TAP
+========================= */
+
+.chatTap{
+  flex:none;
+
+  text-align:center;
+
+  padding:
+    8px
+    0
+    calc(
+      8px +
+      env(safe-area-inset-bottom)
+    );
+
+  font-size:9px;
+
+  letter-spacing:1px;
+
+  color:#888;
+
+  background:#151519;
+
+  border-top:
+    1px solid
+    #303036;
+}
+
+/* SCENE COLOR */
+.sceneColorPicker{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:10px 12px;
+  margin-bottom:12px;
+  border-radius:10px;
+  background:#101014;
+  border:1px solid #303036;
+}
+.sceneColorPicker input[type="color"]{
+  width:42px;
+  height:34px;
+  padding:2px;
+  border-radius:8px;
+  border:1px solid #555;
+  background:#101014;
+  cursor:pointer;
+}
+.sceneColorValue{
+  font-size:11px;
+  color:#aaa;
+  font-family:monospace;
+}
+
+/* 登録画像の表示サイズを統一 */
+img{
+  max-width:100%;
+  height:auto;
+}
+
+.sceneImage,
+.sceneCharacter,
+.chatBubbleImage,
+.mediaPreview img,
+.thumb,
+.thumbnail{
+  width:100%;
+  height:100%;
+  max-width:100%;
+  max-height:100%;
+  object-fit:contain;
+  object-position:center;
+}
+
+
+/* 画像プレビュー／登録画像の枠を固定 */
+.mediaPreview,
+.imagePreview,
+.sceneImageWrap,
+.characterPreview,
+.chatImagePreview{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+}
+
+.mediaPreview img,
+.imagePreview img,
+.sceneImageWrap img,
+.characterPreview img,
+.chatImagePreview img{
+  flex:0 0 auto;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+
+
+/* CHAT背景画像の表示サイズを統一 */
+.chatMessages{
+  background-repeat:no-repeat;
+  background-position:center center;
+  background-size:cover;
+  overflow-y:auto;
+}
+
+.chatMessages.chatBackgroundContain{
+  background-size:contain;
+  background-color:#101014;
+}
+
+
+/* ==================================================
+   DARK BLACK × ANTIQUE GOLD THEME
+================================================== */
+:root{
+  --bg:#070807;
+  --panel:#11120f;
+  --panel2:#171813;
+  --panel3:#202118;
+  --line:#38382d;
+  --line-soft:#4a4938;
+  --gold:#c6a13a;
+  --gold-light:#e0bd55;
+  --gold-dark:#765f1f;
+  --text:#f4f1e6;
+  --muted:#a8a594;
+}
+html,body{background:var(--bg);color:var(--text)}
+.card,.storyCard,.folderCard,.playerSetupBox,.notificationDetailBox,.passwordBox,.scenePasswordBox{background:var(--panel);border-color:var(--line)}
+input,textarea,select{background:#0b0c0a;border-color:var(--line-soft);color:var(--text)}
+.mainBtn{background:linear-gradient(180deg,#c9a642,#9b7b20);border-color:var(--gold-light);color:#0b0b08;font-weight:700}
+.subBtn,.backBtn,.fileButton{background:#1b1c16;border-color:var(--line-soft);color:var(--text)}
+.danger{background:#38251b!important;border-color:#6a4b2b!important;color:#f1d58a!important}
+.titleBtn{background:rgba(198,161,58,.10);border-color:rgba(224,189,85,.45);color:var(--text)}
+#titleScreen{background:radial-gradient(circle at center,#403817 0%,#171710 42%,#050605 100%)}
+.logoSub{color:var(--gold-light)}
+.newBadge,.notificationIcon,#name{background:var(--gold);color:#0a0a07}
+.resumeBadge{background:#3b321d;color:#e3c969}
+.notificationBadge,.clearBadge{background:#3b321d;color:#e3c969}
+.lockOverlay{background:rgba(5,6,4,.62)}
+.folderCoverEmpty{background:linear-gradient(135deg,#403819,#0c0d0a)}
+.folderOpenHint{color:var(--gold-light)}
+.scene{background:#10110e;border-color:var(--line)}
+.sceneHead{background:#24251b}
+.sceneMedia,.dialogue,.sceneColorPicker{background:#0d0e0b;border-color:var(--line)}
+.dialogueButtons button,.sceneFooter button,.choiceBtn{background:#1b1c16;border-color:var(--line-soft);color:var(--text)}
+.dialogueButtons .delete{background:#38251b}
+.chatHeader{background:rgba(17,18,15,.97);border-color:var(--line)}
+.chatMessages{background:radial-gradient(circle at top,#292918 0%,#12130f 45%,#090a08 100%)}
+.chatRow.left .chatBubble{background:#202119;border-color:#393a2e;color:var(--text)}
+.chatRow.right .chatBubble{background:#80691f;border-color:#b39534;color:#fff9df}
+.chatBubble.hasImage,.chatRow.right .chatBubble.hasImage{background:#202119}
+.chatTap{background:#11120f;border-color:var(--line);color:#9b9988}
+.lockNotification{background:rgba(28,29,23,.78);border-color:rgba(224,189,85,.24)}
+.lockCamera,.lockMail{background:rgba(8,9,7,.52)}
+.storyStartLayer,#endLayer{background:radial-gradient(circle,#403817,#0a0b08)}
+#toast{background:rgba(24,25,19,.96);border-color:#5b573f}
+.sceneColorPicker input[type="color"]{background:#0b0c0a;border-color:var(--line-soft)}
+.small,label,.storyDesc,.folderSub,.playerSetupDesc,.notificationDetailText,.scenePasswordHint{color:var(--muted)}
+
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+
+<style>
+@media (max-width:600px){
+  #message.narrationMode{
+    padding-left:18px;
+    padding-right:18px;
+    padding-bottom:calc(17vh + env(safe-area-inset-bottom));
+  }
+
+  #message.narrationMode #text{
+    width:88vw;
+    font-size:15px;
+    line-height:1.95;
+    letter-spacing:.03em;
+  }
+
+  #message.narrationMode .tap{
+    bottom:7vh;
+  }
+}
+</style>
+
+</head>
+
+<body>
+
+
+<!-- ==================================================
+     TITLE
+================================================== -->
+
+<section
+  id="titleScreen"
+  class="screen"
+  style="display:flex;">
+
+  <div class="titleBox">
+
+    <div class="logoSub">
+      OTOME STORY
+    </div>
+
+    <div class="logo">
+      君と過ごす、<br>
+      秘密の時間
+    </div>
+
+    <button
+      class="titleBtn"
+      onclick="startGameLockScreen()">
+
+      GAME START
+
+    </button>
+
+    <button
+      class="titleBtn"
+      onclick="newStory()">
+
+      SCENARIO MAKER
+
+    </button>
+
+  </div>
+
+</section>
+
+
+<!-- ==================================================
+     STORY LIST
+================================================== -->
+
+<section
+  id="storyScreen"
+  class="screen">
+
+  <div class="inner">
+
+    <div class="header">
+
+      <h1>
+        シナリオ一覧
+      </h1>
+
+      <button
+        class="backBtn"
+        onclick="showTitle()">
+
+        戻る
+
+      </button>
+
+    </div>
+
+<div class="card">
+
+  <h3>
+    📦 シナリオデータ
+  </h3>
+
+  <div class="small">
+    シナリオと画像・動画をZIPファイルとして保存できます。
+  </div>
+
+  <button
+    class="mainBtn"
+    onclick="exportStoriesZip()">
+
+    📦 ZIPでエクスポート
+
+  </button>
+
+  <label
+    class="fileButton"
+    style="margin-top:8px;">
+
+    📂 ZIPをインポート
+
+    <input
+      id="storyZipInput"
+      type="file"
+      accept=".zip,application/zip"
+      style="display:none;">
+
+  </label>
+
+</div>
+
+    <div id="storyList"></div>
+
+    <button
+      class="mainBtn"
+      onclick="newStory()">
+
+      ＋ 新しいシナリオ
+
+    </button>
+
+  </div>
+
+</section>
+
+
+<!-- ==================================================
+     EDITOR
+================================================== -->
+
+<section
+  id="editorScreen"
+  class="screen">
+
+  <div class="inner">
+
+    <div class="header">
+
+      <h1>
+        シナリオ制作
+      </h1>
+
+      <button
+        class="backBtn"
+        onclick="openStories()">
+
+        戻る
+
+      </button>
+
+    </div>
+
+
+    <!-- STORAGE STATUS：シナリオ制作の一番上 -->
+
+    <div
+      class="card"
+      style="
+        margin:0 0 14px;
+        padding:16px;
+        border:2px solid var(--gold);
+        border-radius:16px;
+        background:linear-gradient(135deg,#151515,#292929);
+        box-shadow:0 8px 22px rgba(0,0,0,.28);">
+
+      <div
+        style="
+          font-size:19px;
+          font-weight:900;
+          color:var(--gold);
+          margin-bottom:8px;">
+        💾 保存容量
+      </div>
+
+      <div
+        id="storageStatus"
+        class="small"
+        style="
+          margin:0;
+          white-space:pre-line;
+          font-size:13px;
+          line-height:1.7;">
+        確認中…
+      </div>
+
+    </div>
+
+
+    <!-- STORY INFO -->
+
+    <div class="card">
+
+      <h3>
+        シナリオ情報
+      </h3>
+
+      <div class="card" style="margin-top:12px;">
+        <label>SCENARIO ID（自動）</label>
+        <input id="storyIdDisplay" readonly>
+        <div class="small" style="margin-top:7px;">
+          このシナリオを識別するためのIDです。自動生成されます。
+        </div>
+      </div>
+
+
+      <label>
+        フォルダタイトル
+      </label>
+
+      <div class="small">
+        同じフォルダタイトルのシナリオは、シナリオ一覧で同じフォルダにまとめられます。
+      </div>
+
+      <input
+        id="folderTitle"
+        placeholder="例：そうまと過ごす日々">
+
+      <label style="margin-top:18px;">
+        シナリオサムネイル
+      </label>
+
+      <div class="small">
+        YouTubeサムネイルと同じ16:9です。
+      </div>
+
+      <label class="fileButton">
+
+        📱 サムネイルを選択
+
+        <input
+          id="storyThumbnailInput"
+          type="file"
+          accept="image/*">
+
+      </label>
+
+      <div
+        id="storyThumbnailPreview"
+        class="thumbnailPreview">
+      </div>
+
+      <button
+        id="deleteStoryThumbnail"
+        class="subBtn danger">
+
+        サムネイルを削除
+
+      </button>
+
+
+      <label style="margin-top:18px;">
+        シナリオタイトル
+      </label>
+
+      <input
+        id="storyTitle"
+        placeholder="例：君と過ごす、秘密の時間"><div style="font-weight:700;margin-top:12px;">シナリオ解放条件</div>
+</div>
+
+
+      <label style="margin-top:14px;">
+        シナリオ説明
+      </label>
+
+      <textarea
+        id="storyDescription"
+        placeholder="シナリオの説明"></textarea>
+
+      <div class="playerTagHelp" style="margin-top:14px;">
+        💡 プレイヤー情報をシナリオに入れる場合：<br>
+        <b>#名前</b>＝名前　<b>#あだ名</b>＝あだ名<br>
+        <b>#誕生日</b>＝誕生日　<b>#血液型</b>＝血液型
+      </div>
+
+    </div>
+
+
+    <!-- NOTIFICATION -->
+
+    <div class="card">
+
+      <h3>
+        🔔 通知設定
+      </h3>
+
+      <div class="small">
+        指定した日時になると、このシナリオがロック画面に通知されます。<br>
+        通知タイトルには、上で設定したシナリオタイトルが自動的に使われます。
+      </div>
+
+
+      <label style="margin-top:15px;">
+        通知日
+      </label>
+
+      <input
+        id="notifyDate"
+        type="date">
+
+
+      <label style="margin-top:12px;">
+        通知時間
+      </label>
+
+      <input
+        id="notifyTime"
+        type="time">
+
+
+      <label style="margin-top:12px;">
+        通知メッセージ
+      </label>
+
+      <input
+        id="notifyMessage"
+        placeholder="例：あなたに新しいメッセージが届きました">
+
+
+      <div
+        class="small"
+        style="margin-top:10px;">
+
+        ※通知タイトルはシナリオタイトルから自動取得します。
+
+      </div>
+
+    </div>
+
+
+    <!-- PASSWORD -->
+
+    <div class="card">
+
+      <h3>
+        🔐 合言葉設定
+      </h3>
+
+      <div class="small">
+        通知を開いたあと、合言葉を解かないとシナリオを開始できないようにできます。
+      </div>
+
+
+      <label style="margin-top:15px;">
+        合言葉を解くための文言
+      </label>
+
+      <textarea
+        id="passwordQuestion"
+        placeholder="例：そうまが初めてくれたプレゼントは？"></textarea>
+
+
+      <label style="margin-top:12px;">
+        正解の合言葉
+      </label>
+
+      <input
+        id="passwordAnswer"
+        placeholder="例：ネックレス">
+
+
+      <button
+        class="subBtn"
+        onclick="clearPasswordSettings()">
+
+        合言葉を解除する
+
+      </button>
+
+    </div>
+
+
+    <!-- EDIT LOCK -->
+    <div class="card">
+      <h3>🔒 編集ロック</h3>
+      <div class="small">パスワードを設定すると、この作品を編集するときにパスワードが必要になります。<br>ZIPで共有しても、プレイにはパスワード不要です。</div>
+      <label style="margin-top:15px;">編集パスワード</label>
+      <input id="editPassword" type="password" placeholder="編集時に入力するパスワード" autocomplete="new-password">
+      <button class="subBtn" style="margin-top:8px;" onclick="clearEditPassword()">編集ロックを解除する</button>
+    </div>
+
+    <!-- SCENES -->
+
+    <div class="card">
+
+      <h3>
+        シナリオ
+      </h3>
+
+      <div class="small">
+
+        SCENEに背景・キャラクター・動画を登録できます。<br>
+        PNGなどの透過画像は透過状態のまま使用できます。
+
+      </div>
+
+      <div id="sceneEditor"></div>
+
+      <button
+        class="mainBtn"
+        onclick="addTextScene()">
+
+        ＋ SCENEを追加
+
+      </button>
+
+      <button
+        class="subBtn"
+        onclick="addNarrationScene()">
+
+        ＋ 地の文SCENEを追加
+
+      </button>
+
+     <button
+  class="subBtn"
+  onclick="addChoiceScene()">
+
+  ＋ 選択肢SCENEを追加
+
+</button>
+
+<button
+  class="subBtn"
+  onclick="addChatScene()">
+
+  ＋ CHAT SCENEを追加
+
+</button>
+
+<button
+  class="subBtn"
+  onclick="addPasswordScene()">
+
+  🔐 合言葉SCENEを追加
+
+</button>
+
+<button
+  class="subBtn"
+  onclick="addEndScene()">
+
+  ＋ ENDを追加
+
+</button>
+
+    </div>
+
+
+    <button
+      class="mainBtn"
+      onclick="saveStory()">
+
+      シナリオを保存
+
+    </button>
+
+  </div>
+
+</section>
+
+
+<!-- ==================================================
+     GAME
+================================================== -->
+
+<section id="gameScreen">
+
+  <img
+    id="backgroundImage"
+    alt="">
+
+ <video
+  id="backgroundVideo"
+  autoplay
+  loop
+  playsinline>
+</video>
+
+<video
+  id="sceneVideo"
+  autoplay
+  loop
+  playsinline>
+</video>
+
+  <img
+    id="characterImage"
+    alt="">
+
+  <div id="shade"></div>
+
+
+  <div id="gameTop">
+
+    <div class="pill">
+      SCENE
+      <span id="sceneNumber">1</span>
+    </div>
+
+    <div class="pill">
+      ♥
+      <span id="love">0</span>
+    </div>
+
+  </div>
+
+
+  <div
+    id="message"
+    onclick="nextDialogue()">
+
+    <div id="name"></div>
+
+    <div id="text"></div>
+
+    <div class="tap">
+      TAP
+    </div>
+
+  </div>
+
+
+  <div id="choiceLayer"></div>
+
+<!-- CHAT SCENE -->
+
+<div
+  id="chatSceneLayer"
+  onclick="nextDialogue()">
+
+  <div class="chatHeader">
+
+    <button
+      class="chatHeaderBack"
+      onclick="event.stopPropagation(); returnToLockScreen();">
+
+      ‹
+
+    </button>
+
+    <div
+      id="chatHeaderName"
+      class="chatHeaderName">
+
+      CHAT
+
+    </div>
+
+  </div>
+
+
+  <div
+    id="chatMessages"
+    class="chatMessages">
+  </div>
+
+
+  <div class="chatTap">
+    TAPして次のメッセージ
+  </div>
+
+</div>
+
+  <!-- SCENE PASSWORD -->
+
+  <div id="scenePasswordLayer" onclick="event.stopPropagation()">
+
+    <div class="scenePasswordBox">
+
+      <div class="scenePasswordIcon">🔐</div>
+
+      <div id="scenePasswordQuestionDisplay" class="scenePasswordQuestion"></div>
+
+      <input
+        id="scenePasswordInput"
+        placeholder="合言葉を入力"
+        autocomplete="off">
+
+      <button
+        class="mainBtn"
+        onclick="checkScenePassword()">
+        解く
+      </button>
+
+      <div id="scenePasswordHintDisplay" class="scenePasswordHint"></div>
+
+    </div>
+
+  </div>
+
+
+  <!-- STORY START -->
+
+  <div id="storyStartLayer">
+
+    <div class="storyStartBox">
+
+      <div
+        id="storyStartThumb"
+        class="storyStartThumb">
+      </div>
+
+      <div
+        id="storyStartTitle"
+        class="storyStartTitle">
+      </div>
+
+      <div
+        id="storyStartDesc"
+        class="storyStartDesc">
+      </div>
+
+      <button
+        class="mainBtn"
+        style="width:230px;"
+        onclick="beginCurrentStory()">
+
+        PLAY
+
+      </button>
+
+      <button
+        class="subBtn"
+        style="width:230px;"
+        onclick="returnToLockScreen()">
+
+        戻る
+
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- END -->
+
+  <div id="endLayer">
+
+    <div id="endTitle">
+      HAPPY END
+    </div>
+
+    <div id="endText"></div>
+
+    <button
+      class="mainBtn"
+      style="width:230px;"
+      onclick="startGameLockScreen()">
+
+      ロック画面へ
+
+    </button>
+
+  </div>
+
+
+  <!-- PLAYER SETUP -->
+
+  <div id="playerSetupLayer">
+
+    <div class="playerSetupBox">
+
+      <div class="playerSetupTitle">
+        ✨ プレイヤー設定
+      </div>
+
+      <div class="playerSetupDesc">
+        シナリオの中で呼ばれるあなたの情報を設定してください。<br>
+        一度設定すると、この端末に保存されます。
+      </div>
+
+      <label>名前</label>
+      <input
+        id="playerNameInput"
+        placeholder="例：美咲"
+        autocomplete="off">
+
+      <label style="margin-top:14px;">あだ名</label>
+      <input
+        id="playerNicknameInput"
+        placeholder="例：みさきちゃん"
+        autocomplete="off">
+
+      <label style="margin-top:14px;">誕生日</label>
+      <input
+        id="playerBirthdayInput"
+        type="date">
+
+      <label style="margin-top:14px;">血液型</label>
+      <select id="playerBloodTypeInput">
+        <option value="">選択してください</option>
+        <option value="A型">A型</option>
+        <option value="B型">B型</option>
+        <option value="O型">O型</option>
+        <option value="AB型">AB型</option>
+      </select>
+
+      <div class="playerTagHelp">
+        シナリオ制作では以下のタグを使えます。<br>
+        <b>#名前</b> → プレイヤーの名前<br>
+        <b>#あだ名</b> → プレイヤーのあだ名<br>
+        <b>#誕生日</b> → プレイヤーの誕生日<br>
+        <b>#血液型</b> → プレイヤーの血液型
+      </div>
+
+      <button
+        class="mainBtn"
+        onclick="savePlayerSettings()">
+        保存してゲームを始める
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- LOCK SCREEN -->
+
+  <div id="lockScreen">
+
+    <img
+      id="lockWallpaper"
+      alt="">
+
+    <div class="lockShade"></div>
+
+    <div class="lockContent">
+
+      <div class="lockTopIcons">
+        <span>●</span>
+        <span>⌁　▰　▮</span>
+      </div>
+
+
+      <div class="lockDateTime">
+
+        <div
+          id="lockDate"
+          class="lockDate">
+        </div>
+
+        <div
+          id="lockTime"
+          class="lockTime">
+        </div>
+
+      </div>
+
+
+      <div
+        id="notificationArea"
+        class="notificationArea">
+      </div>
+
+
+      <div class="lockHint">
+        通知をタップして開く
+      </div>
+
+
+      <!-- CAMERA -->
+
+      <button
+        class="lockCamera"
+        onclick="changeLockWallpaper()">
+
+        📷
+
+      </button>
+
+      <input
+        id="lockWallpaperInput"
+        type="file"
+        accept="image/*"
+        style="display:none;">
+
+
+      <!-- PLAYER SETTINGS -->
+
+      <button
+        class="lockMail"
+        style="right:78px;"
+        onclick="openPlayerSetup()">
+
+        👤
+
+      </button>
+
+      <!-- MAIL -->
+
+      <button
+        class="lockMail"
+        onclick="openStoriesFromLock()">
+
+        💌
+
+      </button>
+
+    </div>
+
+
+    <!-- NOTIFICATION DETAIL -->
+
+    <div id="notificationDetail">
+
+      <div class="notificationDetailBox">
+
+        <div class="notificationDetailIcon">
+          💌
+        </div>
+
+        <div
+          id="notificationDetailTitle"
+          class="notificationDetailTitle">
+        </div>
+
+        <div
+          id="notificationDetailText"
+          class="notificationDetailText">
+        </div>
+
+        <button
+          class="mainBtn"
+          onclick="openNotificationStory()">
+
+          開く
+
+        </button>
+
+        <button
+          class="subBtn"
+          onclick="closeNotificationDetail()">
+
+          閉じる
+
+        </button>
+
+      </div>
+
+    </div>
+
+
+    <!-- PASSWORD -->
+
+    <div id="passwordLayer">
+
+      <div class="passwordBox">
+
+        <div class="passwordIcon">
+          🔐
+        </div>
+
+        <div
+          id="passwordQuestionDisplay"
+          class="passwordQuestion">
+        </div>
+
+        <input
+          id="passwordInput"
+          placeholder="合言葉を入力">
+
+        <button
+          class="mainBtn"
+          onclick="checkPassword()">
+
+          解く
+
+        </button>
+
+        <button
+          class="subBtn"
+          onclick="closePassword()">
+
+          戻る
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<div id="toast"></div>
+
+
+<script>
+
+
+/* ==================================================
+   DATABASE
+================================================== */
+
+const DB_NAME="OtomeGameDB";
+const DB_VERSION=8;
+const STORE="stories";
+
+let db=null;
+
+let stories=[];
+
+let editingStory=null;
+
+let playingStory=null;
+
+let pendingNotificationStory=null;
+
+let currentScene=0;
+
+let currentDialogue=0;
+
+let love=0;
+
+let scenePasswordUnlockedIndex=null;
+let scenePasswordReturnIndex=null;
+
+
+/* ==================================================
+   DATABASE
+================================================== */
+
+function openDB(){
+
+  return new Promise((resolve,reject)=>{
+
+    if(db){
+
+      resolve(db);
+      return;
+
+    }
+
+    const request=
+      indexedDB.open(
+        DB_NAME,
+        DB_VERSION
+      );
+
+    request.onupgradeneeded=e=>{
+
+      const database=e.target.result;
+
+      if(
+        !database.objectStoreNames.contains(STORE)
+      ){
+
+        database.createObjectStore(
+          STORE,
+          {keyPath:"id"}
+        );
+
+      }
+
+    };
+
+    request.onsuccess=e=>{
+
+      db=e.target.result;
+
+      db.onversionchange=()=>{
+
+        db.close();
+        db=null;
+
+      };
+
+      resolve(db);
+
+    };
+
+    request.onerror=()=>{
+
+      reject(request.error);
+
+    };
+
+  });
+
+}
+
+
+async function getStories(){
+
+  await openDB();
+
+  return new Promise((resolve,reject)=>{
+
+    const tx=
+      db.transaction(
+        STORE,
+        "readonly"
+      );
+
+    const req=
+      tx.objectStore(STORE).getAll();
+
+    req.onsuccess=()=>{
+
+      resolve(req.result||[]);
+
+    };
+
+    req.onerror=()=>{
+
+      reject(req.error);
+
+    };
+
+  });
+
+}
+
+
+async function saveToDB(story){
+
+  await openDB();
+
+  return new Promise((resolve,reject)=>{
+
+    const tx=
+      db.transaction(
+        STORE,
+        "readwrite"
+      );
+
+    tx.objectStore(STORE).put(story);
+
+    tx.oncomplete=resolve;
+
+    tx.onerror=()=>{
+
+      reject(tx.error);
+
+    };
+
+  });
+
+}
+
+
+async function deleteFromDB(id){
+
+  await openDB();
+
+  return new Promise((resolve,reject)=>{
+
+    const tx=
+      db.transaction(
+        STORE,
+        "readwrite"
+      );
+
+    tx.objectStore(STORE).delete(id);
+
+    tx.oncomplete=resolve;
+
+    tx.onerror=()=>{
+
+      reject(tx.error);
+
+    };
+
+  });
+
+}
+
+
+/* ==================================================
+   HELPERS
+================================================== */
+
+function esc(value){
+
+  return String(value??"")
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;")
+    .replace(/'/g,"&#039;");
+
+}
+
+
+function toast(message){
+
+  const el=
+    document.getElementById("toast");
+
+  el.textContent=message;
+
+  el.classList.add("show");
+
+  setTimeout(()=>{
+
+    el.classList.remove("show");
+
+  },2200);
+
+}
+
+
+function formatDateTime(date){
+
+  const d=
+    new Date(date);
+
+  return d.toLocaleString(
+    "ja-JP",
+    {
+      month:"numeric",
+      day:"numeric",
+      hour:"2-digit",
+      minute:"2-digit"
+    }
+  );
+
+}
+
+
+/* ==================================================
+   SCREEN
+================================================== */
+
+function hideAll(){
+
+  document
+    .querySelectorAll(".screen")
+    .forEach(el=>{
+      el.style.display="none";
+    });
+
+  document
+    .getElementById("gameScreen")
+    .style.display="none";
+
+}
+
+
+function showTitle(){
+
+  stopAllGameMedia();
+
+  hideAll();
+
+  document
+    .getElementById("titleScreen")
+    .style.display="flex";
+
+}
+
+
+/* ==================================================
+   PLAYER PROFILE
+================================================== */
+
+const PLAYER_PROFILE_KEY = "otomePlayerProfile";
+
+function getPlayerProfile(){
+
+  try{
+    return JSON.parse(
+      localStorage.getItem(PLAYER_PROFILE_KEY) || "{}"
+    );
+  }catch(error){
+    return {};
+  }
+
+}
+
+function savePlayerSettings(){
+
+  const name =
+    document.getElementById("playerNameInput").value.trim();
+
+  if(!name){
+    alert("名前を入力してください。");
+    return;
+  }
+
+  const profile = {
+    name:name,
+    nickname:document.getElementById("playerNicknameInput").value.trim(),
+    birthday:document.getElementById("playerBirthdayInput").value,
+    bloodType:document.getElementById("playerBloodTypeInput").value
+  };
+
+  localStorage.setItem(
+    PLAYER_PROFILE_KEY,
+    JSON.stringify(profile)
+  );
+
+  document.getElementById("playerSetupLayer").style.display="none";
+
+  document.getElementById("lockScreen").style.display="block";
+
+  loadLockWallpaper();
+
+  refreshLockNotifications();
+  updateLockClock();
+
+  toast("プレイヤー設定を保存しました");
+
+}
+
+function openPlayerSetup(){
+
+  const profile=getPlayerProfile();
+
+  document.getElementById("playerNameInput").value=profile.name||"";
+  document.getElementById("playerNicknameInput").value=profile.nickname||"";
+  document.getElementById("playerBirthdayInput").value=profile.birthday||"";
+  document.getElementById("playerBloodTypeInput").value=profile.bloodType||"";
+
+  document.getElementById("playerSetupLayer").style.display="flex";
+
+}
+
+function replacePlayerTags(value){
+
+  const profile=getPlayerProfile();
+
+  let text=String(value ?? "");
+
+  text=text
+    .replace(/#名前/g, profile.name || "")
+    .replace(/#あだ名/g, profile.nickname || profile.name || "")
+    .replace(/#誕生日/g, formatPlayerBirthday(profile.birthday))
+    .replace(/#血液型/g, profile.bloodType || "");
+
+  /* 以前のタグも互換対応 */
+  text=text.replace(/\{\{PLAYER_NAME\}\}/g, profile.name || "");
+
+  return text;
+
+}
+
+function formatPlayerBirthday(value){
+
+  if(!value)return "";
+
+  const parts=String(value).split("-");
+
+  if(parts.length===3){
+    return Number(parts[1])+"月"+Number(parts[2])+"日";
+  }
+
+  return value;
+
+}
+
+/* ==================================================
+   LOCK SCREEN
+================================================== */
+
+let lockTimer=null;
+
+async function startGameLockScreen(){
+
+  const profile=getPlayerProfile();
+
+  hideAll();
+
+  document
+    .getElementById("gameScreen")
+    .style.display="block";
+
+  document
+    .getElementById("lockScreen")
+    .style.display="block";
+
+  document
+    .getElementById("storyStartLayer")
+    .style.display="none";
+
+  document
+    .getElementById("notificationDetail")
+    .style.display="none";
+
+  document
+    .getElementById("passwordLayer")
+    .style.display="none";
+
+  if(!profile.name){
+    openPlayerSetup();
+    return;
+  }
+
+  loadLockWallpaper();
+
+  await refreshLockNotifications();
+
+  updateLockClock();
+
+  clearInterval(lockTimer);
+
+  lockTimer=
+    setInterval(()=>{
+
+      updateLockClock();
+
+      refreshLockNotifications();
+
+    },1000);
+
+}
+
+
+function updateLockClock(){
+
+  const now=new Date();
+
+  document
+    .getElementById("lockTime")
+    .textContent=
+      now.toLocaleTimeString(
+        "ja-JP",
+        {
+          hour:"2-digit",
+          minute:"2-digit"
+        }
+      );
+
+  document
+    .getElementById("lockDate")
+    .textContent=
+      now.toLocaleDateString(
+        "ja-JP",
+        {
+          month:"long",
+          day:"numeric",
+          weekday:"long"
+        }
+      );
+
+}
+
+
+/* ==================================================
+   LOCK WALLPAPER
+================================================== */
+
+function loadLockWallpaper(){
+
+  const saved=
+    localStorage.getItem(
+      "otomeLockWallpaper"
+    );
+
+  const img=
+    document.getElementById(
+      "lockWallpaper"
+    );
+
+  if(saved){
+
+    img.src=saved;
+
+  }else{
+
+    img.removeAttribute("src");
+
+    img.style.background=
+      "linear-gradient(135deg,#5d4852,#15151a)";
+
+  }
+
+}
+
+
+function changeLockWallpaper(){
+
+  document
+    .getElementById(
+      "lockWallpaperInput"
+    )
+    .click();
+
+}
+
+
+document
+  .getElementById(
+    "lockWallpaperInput"
+  )
+  .addEventListener(
+    "change",
+    async function(){
+
+      const file=this.files?.[0];
+
+      if(!file)return;
+
+      try{
+
+        const data=
+          await prepareImage(
+            file,
+            false
+          );
+
+        localStorage.setItem(
+          "otomeLockWallpaper",
+          data
+        );
+
+        document
+          .getElementById(
+            "lockWallpaper"
+          )
+          .src=data;
+
+        toast(
+          "ロック画面の壁紙を変更しました"
+        );
+
+      }catch(error){
+
+        console.error(error);
+
+        alert(
+          "画像を読み込めませんでした。"
+        );
+
+      }
+
+    }
+  );
+
+
+/* ==================================================
+   NOTIFICATIONS
+================================================== */
+
+function isStoryTimeUnlocked(story){
+
+  /* 通知日時によるシナリオ自体の解放判定。
+     通知を既読にしても、シナリオ一覧ではロックしない。 */
+  if(!story.notifyDate){
+    return true;
+  }
+
+  const dateTime=
+    new Date(
+      story.notifyDate+
+      "T"+
+      (story.notifyTime||"00:00")
+    );
+
+  return Date.now()>=dateTime.getTime();
+
+}
+
+function isStoryPlayable(story){
+  return isStoryTimeUnlocked(story);
+}
+
+function isNotificationUnlocked(story){
+  /* 通知を既読にしても、シナリオ自体のプレイ可否には影響させない */
+  if(story.notificationRead)return false;
+  return isStoryPlayable(story);
+}
+
+
+async function refreshLockNotifications(){
+
+  try{
+
+    stories=
+      await getStories();
+
+}catch(error){
+
+    console.error(error);
+    return;
+
+  }
+
+  const area=
+    document.getElementById(
+      "notificationArea"
+    );
+
+  area.innerHTML="";
+
+  const available=
+    stories.filter(
+      story=>isNotificationUnlocked(story)
+    );
+
+  if(!available.length){
+
+    area.innerHTML=`
+
+      <div
+        style="
+        text-align:center;
+        color:#ddd;
+        font-size:12px;
+        opacity:.7;">
+
+        新しい通知はありません
+
+      </div>
+
+    `;
+
+    return;
+
+  }
+
+
+  available.forEach(story=>{
+
+    const button=
+      document.createElement("button");
+
+    button.className=
+      "lockNotification";
+
+    button.innerHTML=`
+
+      <div class="notificationIcon">
+        💌
+      </div>
+
+      <div class="notificationBody">
+
+        <div class="notificationApp">
+          OTOME STORY
+        </div>
+
+        <div class="notificationTitle">
+          ${esc(story.title||"新しいシナリオ")}
+        </div>
+
+        <div class="notificationText">
+          ${esc(
+            story.notifyMessage||
+            "あなたに新しい物語が届きました。"
+          )}
+        </div>
+
+      </div>
+
+    `;
+
+    button.onclick=()=>{
+
+      openNotificationDetail(
+        story.id
+      );
+
+    };
+
+    area.appendChild(button);
+
+  });
+
+}
+
+
+/* ==================================================
+   NOTIFICATION DETAIL
+================================================== */
+
+async function openNotificationDetail(id){
+
+  stories=
+    await getStories();
+
+  const story=
+    stories.find(
+      s=>s.id===id
+    );
+
+  if(!story)return;
+
+  if(story.notificationRead){
+
+    toast("この通知はすでに読了しています");
+
+    return;
+
+  }
+
+  if(!isStoryTimeUnlocked(story)){
+
+    toast("まだ通知時間になっていません");
+
+    return;
+
+  }
+
+  pendingNotificationStory=
+    story;
+
+  /* 通知を開いた時点で既読にして、ロック画面から消す */
+  story.notificationRead=true;
+  await saveToDB(story);
+  stories=await getStories();
+  refreshLockNotifications();
+
+  document
+    .getElementById(
+      "notificationDetailTitle"
+    )
+    .textContent=
+      story.title||"新しいシナリオ";
+
+  document
+    .getElementById(
+      "notificationDetailText"
+    )
+    .textContent=
+      story.notifyMessage||
+      "あなたに新しい物語が届きました。";
+
+  document
+    .getElementById(
+      "notificationDetail"
+    )
+    .style.display="flex";
+
+}
+
+
+function closeNotificationDetail(){
+
+  document
+    .getElementById(
+      "notificationDetail"
+    )
+    .style.display="none";
+
+  pendingNotificationStory=null;
+
+}
+
+
+async function openNotificationStory(){
+
+  const story=
+    pendingNotificationStory;
+
+  if(!story)return;
+
+  if(false){
+
+    document
+      .getElementById(
+        "notificationDetail"
+      )
+      .style.display="none";
+
+    pendingNotificationStory=null;
+
+    toast("🔒 このシナリオはまだ解放されていません");
+
+    return;
+
+  }
+
+  document
+    .getElementById(
+      "notificationDetail"
+    )
+    .style.display="none";
+
+  /* 通知から進む場合も、この時点で既読にする */
+  story.notificationRead=true;
+  await saveToDB(story);
+  stories=await getStories();
+
+
+  if(
+    story.passwordAnswer &&
+    String(story.passwordAnswer).trim()
+  ){
+
+    document
+      .getElementById(
+        "passwordQuestionDisplay"
+      )
+      .textContent=
+        story.passwordQuestion||
+        "合言葉を入力してください。";
+
+    document
+      .getElementById(
+        "passwordInput"
+      )
+      .value="";
+
+    document
+      .getElementById(
+        "passwordLayer"
+      )
+      .style.display="flex";
+
+  }else{
+
+    showStoryStart(
+      story
+    );
+
+  }
+
+}
+
+
+/* ==================================================
+   PASSWORD
+================================================== */
+
+function checkPassword(){
+
+  if(!pendingNotificationStory)return;
+
+  const input=
+    document
+      .getElementById(
+        "passwordInput"
+      )
+      .value
+      .trim();
+
+  const answer=
+    String(
+      pendingNotificationStory.passwordAnswer||""
+    ).trim();
+
+  if(
+    input===answer
+  ){
+
+    document
+      .getElementById(
+        "passwordLayer"
+      )
+      .style.display="none";
+
+    showStoryStart(
+      pendingNotificationStory
+    );
+
+  }else{
+
+    toast("合言葉が違います");
+
+  }
+
+}
+
+
+function closePassword(){
+
+  document
+    .getElementById(
+      "passwordLayer"
+    )
+    .style.display="none";
+
+}
+
+
+/* ==================================================
+   STORY START
+================================================== */
+
+function showStoryStart(
+  story,
+  resume=true
+){
+
+  playingStory=
+    story;
+
+  storyStartResume=
+    resume;
+
+  document
+    .getElementById(
+      "lockScreen"
+    )
+    .style.display="none";
+
+  document
+    .getElementById(
+      "storyStartLayer"
+    )
+    .style.display="flex";
+
+  document
+    .getElementById(
+      "storyStartTitle"
+    )
+    .textContent=
+      story.title||"";
+
+  document
+    .getElementById(
+      "storyStartDesc"
+    )
+    .textContent=
+      story.description||"";
+
+  const thumb=
+    document.getElementById(
+      "storyStartThumb"
+    );
+
+  thumb.innerHTML="";
+
+  if(
+    story.thumbnail?.data
+  ){
+
+    const img=
+      document.createElement("img");
+
+    img.src=
+      story.thumbnail.data;
+
+    thumb.appendChild(img);
+
+  }
+
+}
+
+
+let storyStartResume = true;
+
+async function beginCurrentStory(){
+
+  if(!playingStory)return;
+
+  /* PLAYを押した時点で通知を既読にする。
+     通知からではなくシナリオ一覧のPLAYから開始した場合も
+     ロック画面の通知が残り続けないようにする。 */
+  playingStory.notificationRead=true;
+  await saveToDB(playingStory);
+
+  /* PLAYタップ直後はユーザー操作中なのでBGM開始を確実に許可する */
+  playStoryBGM();
+
+  document
+    .getElementById(
+      "storyStartLayer"
+    )
+    .style.display="none";
+
+  playStoryObject(
+    playingStory,
+    storyStartResume
+  );
+
+}
+
+function returnToLockScreen(){
+  /* プレイ画面を閉じるのでBGMを完全停止 */
+  stopStoryBGM();
+  playingStory = null;
+
+  document
+    .getElementById(
+      "storyStartLayer"
+    )
+    .style.display="none";
+
+  startGameLockScreen();
+
+}
+
+ 
+
+
+/* ==================================================
+   MAIL BUTTON
+================================================== */
+
+function openStoriesFromLock(){
+  stopStoryBGM();
+  playingStory = null;
+
+  /* シナリオを閉じたらBGMも完全停止 */
+document
+    .getElementById(
+      "lockScreen"
+    )
+    .style.display="none";
+
+  openStories();
+
+}
+
+
+/* ==================================================
+   STORY LIST
+================================================== */
+
+async function openStories(){
+  /* シナリオ画面を閉じたらBGMを完全停止 */
+  stopStoryBGM();
+  playingStory = null;
+
+
+  stopAllGameMedia();
+
+  hideAll();
+
+  try{
+
+    stories=
+      await getStories();
+
+  }catch(error){
+
+    console.error(error);
+
+    alert(
+      "シナリオを読み込めませんでした。"
+    );
+
+    return;
+
+  }
+
+  renderStories();
+
+  document
+    .getElementById(
+      "storyScreen"
+    )
+    .style.display="block";
+
+}
+
+
+function renderStories(){
+
+  const list=
+    document.getElementById("storyList");
+
+  list.innerHTML="";
+
+  if(!stories.length){
+
+    list.innerHTML=`
+      <div class="card" style="text-align:center;color:#999;">
+        まだシナリオがありません。
+      </div>
+    `;
+
+    return;
+  }
+
+  /*
+    同じフォルダタイトルのシナリオをまとめる。
+    フォルダタイトルが空の場合は
+    そのシナリオ専用のフォルダとして扱う。
+  */
+  const groups=new Map();
+
+  stories.forEach(story=>{
+
+    const key=
+      String(story.folderTitle||"").trim() ||
+      "__SINGLE__"+story.id;
+
+    if(!groups.has(key)){
+      groups.set(key,[]);
+    }
+
+    groups.get(key).push(story);
+
+  });
+
+  groups.forEach((folderStories,folderKey)=>{
+
+    const first=folderStories[0];
+
+    const folder=
+      document.createElement("div");
+
+    folder.className="folderCard";
+
+    const cover=
+      document.createElement("button");
+
+    cover.className="folderCover";
+
+    if(first.thumbnail?.data){
+
+      const img=
+        document.createElement("img");
+
+      img.src=first.thumbnail.data;
+      img.alt="";
+
+      cover.appendChild(img);
+
+    }else{
+
+      cover.innerHTML=`
+        <div class="folderCoverEmpty">📖</div>
+      `;
+
+    }
+
+    const info=
+      document.createElement("div");
+
+    info.className="folderInfo";
+
+    const folderTitle=
+      String(first.folderTitle||"").trim();
+
+    info.innerHTML=`
+
+      <div class="folderTitle">
+        ${esc(folderTitle || first.title || "無題")}
+      </div>
+
+      <div class="folderSub">
+        ${folderStories.length} シナリオ
+      </div>
+
+      <div class="folderOpenHint">
+        サムネイルをタップして開く
+      </div>
+
+    `;
+
+    folder.appendChild(cover);
+    folder.appendChild(info);
+
+    const openFolder=()=>{
+
+      renderFolderContents(
+        folderStories,
+        folderTitle || first.title || "シナリオ"
+      );
+
+    };
+
+    cover.onclick=openFolder;
+    info.onclick=openFolder;
+    info.style.cursor="pointer";
+
+    list.appendChild(folder);
+
+  });
+
+}
+
+
+function renderFolderContents(
+  folderStories,
+  folderTitle
+){
+
+  const list=
+    document.getElementById("storyList");
+
+  list.innerHTML="";
+
+  const back=
+    document.createElement("button");
+
+  back.className="backBtn folderBack";
+  back.textContent="‹ フォルダ一覧";
+
+  back.onclick=()=>renderStories();
+
+  list.appendChild(back);
+
+  const title=
+    document.createElement("div");
+
+  title.className="card";
+
+  title.innerHTML=`
+    <h3 style="margin:0 0 5px;">
+      ${esc(folderTitle)}
+    </h3>
+    <div class="small">
+      ${folderStories.length} シナリオ
+    </div>
+  `;
+
+  list.appendChild(title);
+
+  folderStories.forEach(story=>{
+
+    const locked=
+      !isStoryPlayable(story);
+
+    const card=
+      document.createElement("div");
+    card.setAttribute("data-story-id",String(story.id));
+
+    card.className=
+      "storyCard"+
+      (locked?" locked":"");
+
+    const progress=
+      story.playProgress;
+
+    const hasProgress=
+      progress &&
+      !progress.completed;
+
+    const isCleared=
+      !!(
+        progress &&
+        progress.completed
+      );
+
+    const content=
+      document.createElement("div");
+
+    content.className="lockedContent";
+
+    const info=
+      document.createElement("div");
+
+    info.className=
+      locked ? "lockedInfo" : "";
+
+    info.innerHTML=`
+
+      ${
+        story.thumbnail?.data
+        ?
+        `
+        <div class="storyThumbnail">
+          <img
+            src="${story.thumbnail.data}"
+            alt="">
+        </div>
+        `
+        :
+        ""
+      }
+
+      <div class="storyName">
+        ${esc(story.title||"無題")}
+
+        <div style="margin-top:6px;font-size:10px;color:#a8a594;font-family:monospace;">
+          ID: ${esc(story.storyId||story.id||"")}
+        </div>
+
+        ${
+          story.isNew
+          ?
+          `<span class="newBadge">NEW</span>`
+          :
+          ""
+        }
+      </div>
+
+      <div class="storyDesc">
+
+        ${esc(story.description||"")}
+
+        <br><br>
+
+        ${
+          Array.isArray(story.scenes)
+          ?
+          story.scenes.length
+          :
+          0
+        } SCENE
+
+        ${
+          hasProgress
+          ?
+          `
+          <div class="resumeBadge">
+            続きからプレイできます
+          </div>
+          `
+          :
+          ""
+        }
+
+        ${
+          isCleared
+          ?
+          `
+          <div class="clearBadge">
+            ✓ CLEAR
+          </div>
+          `
+          :
+          ""
+        }
+
+      </div>
+
+    `;
+
+    content.appendChild(info);
+
+    const buttons=
+      document.createElement("div");
+
+    buttons.innerHTML=`
+
+      ${
+        hasProgress
+        ?
+        `
+        <button class="mainBtn resumeBtn">
+          ▶ 続きから
+        </button>
+
+        <button class="subBtn restartBtn">
+          ↻ 最初から
+        </button>
+        `
+        :
+        isCleared
+        ?
+        `
+        <button class="mainBtn restartBtn">
+          ↻ 最初から
+        </button>
+        `
+        :
+        `
+        <button class="mainBtn playBtn">
+          PLAY
+        </button>
+        `
+      }
+
+      <button class="subBtn editBtn">
+        編集
+      </button>
+
+      <button class="subBtn danger deleteBtn">
+        削除
+      </button>
+
+    `;
+
+    content.appendChild(buttons);
+    card.appendChild(content);
+
+    /* ロック中でも管理操作（編集・削除）は最前面で操作できるようにする */
+    if(locked){
+      buttons.classList.add("lockedActionButtons");
+    }
+
+    if(locked){
+
+      const overlay=
+        document.createElement("div");
+
+      overlay.className="lockOverlay";
+
+      const target=
+        story.notifyDate&&story.notifyTime
+        ?
+        new Date(
+          story.notifyDate+"T"+story.notifyTime
+        )
+        :
+        null;
+
+      const scenarioLocked=false;
+      const timeLocked=!isStoryTimeUnlocked(story);
+      overlay.innerHTML=`
+
+        <div class="lockIcon">🔒</div>
+
+        <div class="lockText">
+          ${scenarioLocked ? "このシナリオはまだ解放されていません" : "このシナリオはまだ届いていません"}
+        </div>
+
+        ${
+          timeLocked && target
+          ?
+          `
+          <div class="lockDate">
+            ${formatDateTime(target)}
+          </div>
+          `
+          :
+          ""
+        }
+
+      `;
+
+      card.appendChild(overlay);
+
+    }
+
+    const playBtn=
+      content.querySelector(".playBtn");
+
+    if(playBtn){
+
+      playBtn.onclick=()=>{
+
+        showStoryStartFromList(
+          story.id,
+          true
+        );
+
+      };
+
+    }
+
+    const resumeBtn=
+      content.querySelector(".resumeBtn");
+
+    if(resumeBtn){
+
+      resumeBtn.onclick=()=>{
+
+        showStoryStartFromList(
+          story.id,
+          true
+        );
+
+      };
+
+    }
+
+    const restartBtn=
+      content.querySelector(".restartBtn");
+
+    if(restartBtn){
+
+      restartBtn.onclick=async()=>{
+
+        if(!confirm(
+          "このシナリオを最初から始めますか？\nクリア状態・進行状況もリセットされます。"
+        )){
+          return;
+        }
+
+        const targetStory=
+          stories.find(
+            s=>s.id===story.id
+          );
+
+        if(!targetStory)return;
+
+        targetStory.playProgress=null;
+        targetStory.notificationRead=false;
+        targetStory.isNew=true;
+
+        await saveToDB(targetStory);
+
+        stories=await getStories();
+
+        const updated=
+          stories.find(
+            s=>s.id===story.id
+          );
+
+        if(!updated)return;
+
+        const updatedFolder=
+          stories.filter(
+            s=>
+              String(s.folderTitle||"").trim() ===
+              String(updated.folderTitle||"").trim()
+          );
+
+        showStoryStartFromList(
+          updated.id,
+          false
+        );
+
+      };
+
+    }
+
+    content
+      .querySelector(".editBtn")
+      .onclick=()=>{
+        editStory(story.id);
+      };
+
+    content
+      .querySelector(".deleteBtn")
+      .onclick=async()=>{
+
+        if(!confirm(
+          "このシナリオを削除しますか？"
+        )){
+          return;
+        }
+
+        await deleteFromDB(story.id);
+
+        stories=await getStories();
+
+        renderStories();
+
+      };
+
+    list.appendChild(card);
+
+  });
+
+}
+
+async function showStoryStartFromList(
+  id,
+  resume=true
+){
+
+  stories=
+    await getStories();
+
+  const story=
+    stories.find(
+      s=>s.id===id
+    );
+
+  if(!story)return;
+
+  if(!isStoryPlayable(story)){
+
+    toast(
+      "このシナリオはまだ解放されていません"
+    );
+
+    return;
+
+  }
+
+  playingStory=
+    story;
+
+  hideAll();
+
+  document
+    .getElementById(
+      "gameScreen"
+    )
+    .style.display="block";
+
+ showStoryStart(
+  story,
+  resume
+);
+
+}
+
+
+/* ==================================================
+   NEW STORY
+================================================== */
+
+function newStory(){
+
+  editingStory={
+
+    id:Date.now(),
+    storyId:generateStoryId(),
+
+    folderTitle:"",
+
+    title:"",
+
+description:"",
+
+thumbnail:null,
+
+bgm:null,
+
+notifyDate:"",
+
+    notifyTime:"",
+
+    notifyMessage:
+      "あなたに新しい物語が届きました。",
+
+    passwordQuestion:"",
+
+    passwordAnswer:"",
+
+    scenes:[],
+
+    playProgress:null,
+
+    notificationRead:false,
+
+    isNew:true
+
+  };
+
+
+  document
+    .getElementById("storyIdDisplay")
+    .value=
+      editingStory.storyId||"";
+
+  document
+    .getElementById("folderTitle")
+    .value="";
+
+  document
+    .getElementById("storyTitle")
+    .value="";
+
+  document
+    .getElementById("storyDescription")
+    .value="";
+
+  document
+    .getElementById("notifyDate")
+    .value="";
+
+  document
+    .getElementById("notifyTime")
+    .value="";
+
+  document
+    .getElementById("notifyMessage")
+    .value=
+      "あなたに新しい物語が届きました。";
+
+  document
+    .getElementById("passwordQuestion")
+    .value="";
+
+  document
+    .getElementById("passwordAnswer")
+    .value="";
+
+  document
+    .getElementById("storyThumbnailInput")
+    .value="";
+
+  renderThumbnailPreview(
+    null,
+    document.getElementById(
+      "storyThumbnailPreview"
+    )
+  );
+
+  renderEditor();
+
+  hideAll();
+
+  document
+    .getElementById(
+      "editorScreen"
+    )
+    .style.display="block";
+
+}
+
+
+/* ==================================================
+   EDIT STORY
+================================================== */
+
+async function editStory(id){
+
+  stories=
+    await getStories();
+
+  const story=
+    stories.find(
+      s=>s.id===id
+    );
+
+  if(!story)return;
+
+  if(story.editPasswordHash){
+    const password=prompt("🔒 この作品は編集ロックされています。\\n編集パスワードを入力してください。");
+    if(password===null)return;
+    const hash=await hashEditPassword(password);
+    if(hash!==story.editPasswordHash){
+      alert("編集パスワードが違います。");
+      return;
+    }
+  }
+
+  /* Blob/Fileを含むメディアを壊さない複製 */
+  try{
+    editingStory = structuredClone(story);
+  }catch(e){
+    editingStory = JSON.parse(JSON.stringify(story));
+  }
+
+  normalizeStory(
+    editingStory
+  );
+
+  /* 編集して上書きしたシナリオは完全な新作として扱う */
+  editingStory.isNew=true;
+  editingStory.playProgress=null;
+  editingStory.notificationRead=false;
+
+  document
+    .getElementById("storyIdDisplay")
+    .value=
+      editingStory.storyId||"";
+
+  document
+    .getElementById("folderTitle")
+    .value=
+      editingStory.folderTitle||"";
+
+  document
+    .getElementById("storyTitle")
+    .value=
+      editingStory.title||"";
+
+  document
+    .getElementById("storyDescription")
+    .value=
+      editingStory.description||"";
+
+  document
+    .getElementById("notifyDate")
+    .value=
+      editingStory.notifyDate||"";
+
+  document
+    .getElementById("notifyTime")
+    .value=
+      editingStory.notifyTime||"";
+
+  document
+    .getElementById("notifyMessage")
+    .value=
+      editingStory.notifyMessage||
+      "あなたに新しい物語が届きました。";
+
+  document
+    .getElementById("passwordQuestion")
+    .value=
+      editingStory.passwordQuestion||"";
+
+  document
+    .getElementById("passwordAnswer")
+    .value=
+      editingStory.passwordAnswer||"";
+
+  renderThumbnailPreview(
+    editingStory.thumbnail,
+    document.getElementById(
+      "storyThumbnailPreview"
+    )
+  );
+
+  renderEditor();
+
+  hideAll();
+
+  document
+    .getElementById(
+      "editorScreen"
+    )
+    .style.display="block";
+
+}
+
+
+/* ==================================================
+   NORMALIZE
+================================================== */
+
+
+function normalizeStory(story){
+if(!story.storyId || !String(story.storyId).trim()){
+    story.storyId=generateStoryId();
+  }
+
+  if(!("folderTitle" in story))
+    story.folderTitle="";
+
+  if(!("isNew" in story))
+    story.isNew=false;
+
+  if(!Array.isArray(story.scenes))
+    story.scenes=[];
+
+  story.scenes=
+    story.scenes.map(scene=>{
+
+      if(!scene.sceneId || !String(scene.sceneId).trim()){
+        scene.sceneId = generateSceneId();
+      }
+
+      if(!Object.prototype.hasOwnProperty.call(scene,"nextSceneId")){
+        scene.nextSceneId = "";
+      }
+
+      if(scene.type==="narration"){
+
+        if(!("background" in scene))
+          scene.background=null;
+
+        /* 複数の地の文に対応。
+           旧形式の text だけを持つデータも自動変換する。 */
+        if(!Array.isArray(scene.narrations)){
+          scene.narrations=[{
+            text:scene.text||""
+          }];
+        }
+
+        if(scene.narrations.length===0){
+          scene.narrations=[{text:""}];
+        }
+
+        scene.narrations=scene.narrations.map(n=>({
+          text:String(n?.text||"")
+        }));
+
+        /* 旧データ互換用 */
+        scene.text=scene.narrations[0]?.text||"";
+
+      }
+
+      if(scene.type==="text"){
+
+        if(
+          !Array.isArray(
+            scene.dialogues
+          )
+        ){
+
+          scene.dialogues=[{
+
+            speaker:
+              scene.speaker||"",
+
+            text:
+              scene.text||"",
+
+            love:
+              Number(scene.love||0)
+
+          }];
+
+        }
+
+        if(!("background" in scene))
+          scene.background=null;
+
+        if(!("character" in scene))
+          scene.character=null;
+
+        if(!("sceneVideo" in scene))
+          scene.sceneVideo=null;
+
+      }
+
+      if(!/^#[0-9A-Fa-f]{6}$/.test(String(scene.sceneColor||""))){
+        scene.sceneColor="#5c4a18";
+      }
+
+      if(scene.type==="choice"){
+
+        if(!Array.isArray(scene.choices))
+          scene.choices=[];
+
+        scene.choices=scene.choices.map(choice=>{
+
+          if(!choice || typeof choice!=="object"){
+            choice={};
+          }
+
+          if(!choice.branchId || !String(choice.branchId).trim()){
+            choice.branchId=generateBranchId();
+          }
+
+          if(!Object.prototype.hasOwnProperty.call(choice,"targetSceneId"))
+            choice.targetSceneId="";
+
+          if(!Object.prototype.hasOwnProperty.call(choice,"love"))
+            choice.love=0;
+
+          if(!Object.prototype.hasOwnProperty.call(choice,"text"))
+            choice.text="";
+
+          return choice;
+
+        });
+
+      }
+
+if(scene.type==="chat"){
+
+  if(!Array.isArray(scene.messages))
+    scene.messages=[];
+
+}
+
+      if(scene.type==="password"){
+
+        if(!Object.prototype.hasOwnProperty.call(scene,"passwordQuestion"))
+          scene.passwordQuestion="";
+
+        if(!Object.prototype.hasOwnProperty.call(scene,"passwordAnswer"))
+          scene.passwordAnswer="";
+
+        if(!Object.prototype.hasOwnProperty.call(scene,"passwordHint"))
+          scene.passwordHint="";
+
+      }
+
+      return scene;
+
+    });
+
+if(!("bgm" in story))
+  story.bgm=null;
+
+  if(!("playProgress" in story))
+    story.playProgress=null;
+
+  if(!("notificationRead" in story))
+    story.notificationRead=false;
+
+  if(!("notifyDate" in story))
+    story.notifyDate="";
+
+  if(!("notifyTime" in story))
+    story.notifyTime="";
+
+  if(!("notifyMessage" in story))
+    story.notifyMessage=
+      "あなたに新しい物語が届きました。";
+
+  if(!("passwordQuestion" in story))
+    story.passwordQuestion="";
+
+  if(!("passwordAnswer" in story))
+    story.passwordAnswer="";
+
+  if(!("editPasswordHash" in story))
+    story.editPasswordHash="";
+
+  return story;
+
+}
+
+
+/* ==================================================
+   IMAGE
+================================================== */
+
+function prepareImage(
+  file,
+  forceJpeg=false
+){
+
+  return new Promise((resolve,reject)=>{
+
+    const reader=
+      new FileReader();
+
+    reader.onload=()=>{
+
+      const img=
+        new Image();
+
+      img.onload=()=>{
+
+        const MAX=2048;
+        const MAX_H=1152;
+
+        const scale=
+          Math.min(
+            1,
+            MAX/img.width,
+            MAX_H/img.height
+          );
+
+        const width=
+          Math.max(
+            1,
+            Math.round(
+              img.width*scale
+            )
+          );
+
+        const height=
+          Math.max(
+            1,
+            Math.round(
+              img.height*scale
+            )
+          );
+
+        const canvas=
+          document.createElement(
+            "canvas"
+          );
+
+        canvas.width=width;
+        canvas.height=height;
+
+        const ctx=
+          canvas.getContext(
+            "2d",
+            {alpha:true}
+          );
+
+        ctx.clearRect(
+          0,0,width,height
+        );
+
+        ctx.drawImage(
+          img,
+          0,
+          0,
+          width,
+          height
+        );
+
+        resolve(
+          canvas.toDataURL(
+            forceJpeg
+            ?
+            "image/jpeg"
+            :
+            "image/png",
+            .9
+          )
+        );
+
+      };
+
+      img.onerror=()=>{
+
+        reject(
+          new Error(
+            "画像の読み込みに失敗しました"
+          )
+        );
+
+      };
+
+      img.src=reader.result;
+
+    };
+
+    reader.onerror=()=>{
+
+      reject(reader.error);
+
+    };
+
+    reader.readAsDataURL(file);
+
+  });
+
+}
+
+
+/* ==================================================
+   THUMBNAIL
+================================================== */
+
+document
+  .getElementById(
+    "storyThumbnailInput"
+  )
+  .addEventListener(
+    "change",
+    async function(){
+
+      const file=this.files?.[0];
+
+      if(!file)return;
+
+      try{
+
+        const data=
+          await prepareImage(
+            file,
+            false
+          );
+
+        editingStory.thumbnail={
+
+          name:file.name,
+          type:file.type,
+          data:data
+
+        };
+
+        renderThumbnailPreview(
+          editingStory.thumbnail,
+          document.getElementById(
+            "storyThumbnailPreview"
+          )
+        );
+
+      }catch(error){
+
+        alert(
+          "画像を読み込めませんでした。"
+        );
+
+      }
+
+    }
+  );
+
+
+document
+  .getElementById(
+    "deleteStoryThumbnail"
+  )
+  .onclick=()=>{
+
+    if(!editingStory)return;
+
+    editingStory.thumbnail=null;
+
+    document
+      .getElementById(
+        "storyThumbnailInput"
+      )
+      .value="";
+
+    renderThumbnailPreview(
+      null,
+      document.getElementById(
+        "storyThumbnailPreview"
+      )
+    );
+
+  };
+
+
+function renderThumbnailPreview(
+  media,
+  container
+){
+
+  container.innerHTML="";
+
+  if(!media){
+
+    container.style.display="none";
+    return;
+
+  }
+
+  container.style.display="block";
+
+  const img=
+    document.createElement("img");
+
+  img.src=media.data;
+
+  container.appendChild(img);
+
+}
+
+
+/* ==================================================
+   PASSWORD CLEAR
+================================================== */
+
+function clearPasswordSettings(){
+
+  document
+    .getElementById(
+      "passwordQuestion"
+    )
+    .value="";
+
+  document
+    .getElementById(
+      "passwordAnswer"
+    )
+    .value="";
+
+  if(editingStory){
+
+    editingStory.passwordQuestion="";
+    editingStory.passwordAnswer="";
+
+  }
+
+  toast("合言葉設定を解除しました");
+
+}
+
+/* ==================================================
+   SCENE ID
+================================================== */
+
+function generateStoryId(){
+
+  return "story_" +
+    Date.now().toString(36) +
+    "_" +
+    Math.random()
+      .toString(36)
+      .slice(2,8);
+
+}
+
+
+function generateSceneId(){
+
+  return "scene_" +
+    Date.now().toString(36) +
+    "_" +
+    Math.random()
+      .toString(36)
+      .slice(2,8);
+
+}
+
+
+function generateBranchId(){
+
+  return "branch_" +
+    Date.now().toString(36) +
+    "_" +
+    Math.random()
+      .toString(36)
+      .slice(2,8);
+
+}
+
+/* ==================================================
+   SCENE ADD
+================================================== */
+
+function addTextScene(){
+
+  if(!editingStory)return;
+
+  const newScene = {
+
+    type:"text",
+
+    sceneColor:"#5c4a18",
+
+    sceneId:
+      generateSceneId(),
+
+    nextSceneId:"",
+
+    background:null,
+
+    character:null,
+
+    sceneVideo:null,
+
+    dialogues:[]
+
+  };
+
+  editingStory.scenes.push(
+    newScene
+  );
+
+  renderEditor();
+
+}
+
+function addNarrationScene(){
+
+  if(!editingStory)return;
+
+  editingStory.scenes.push({
+
+    type:"narration",
+    sceneColor:"#5c4a18",
+    sceneId:generateSceneId(),
+    nextSceneId:"",
+    background:null,
+    narrations:[
+      {text:""}
+    ],
+    text:""
+
+  });
+
+  renderEditor();
+
+}
+
+function addNarration(sceneIndex){
+
+  const scene=
+    editingStory?.scenes?.[sceneIndex];
+
+  if(!scene || scene.type!=="narration")return;
+
+  if(!Array.isArray(scene.narrations)){
+    scene.narrations=[{text:scene.text||""}];
+  }
+
+  scene.narrations.push({
+    text:""
+  });
+
+  renderEditor();
+
+}
+
+function addChoiceScene(){
+
+  if(!editingStory)return;
+
+  editingStory.scenes.push({
+
+    type:"choice",
+
+    sceneColor:"#5c4a18",
+
+    sceneId:
+      generateSceneId(),
+
+    choices:[
+
+      {
+        text:"選択肢1",
+        love:2,
+        branchId:generateBranchId(),
+        targetSceneId:""
+      },
+
+      {
+        text:"選択肢2",
+        love:0,
+        branchId:generateBranchId(),
+        targetSceneId:""
+      }
+
+    ]
+
+  });
+
+  renderEditor();
+
+}
+
+function addChatScene(){
+
+  if(!editingStory)return;
+
+  editingStory.scenes.push({
+
+    type:"chat",
+
+    sceneColor:"#26301d",
+
+    sceneId:
+      generateSceneId(),
+
+    nextSceneId:"",
+
+    background:null,
+
+    messages:[]
+
+  });
+
+  renderEditor();
+
+}
+
+function addPasswordScene(){
+
+  if(!editingStory)return;
+
+  editingStory.scenes.push({
+
+    type:"password",
+
+    sceneColor:"#3d3218",
+
+    sceneId:generateSceneId(),
+
+    nextSceneId:"",
+
+    passwordQuestion:"",
+
+    passwordAnswer:"",
+
+    passwordHint:""
+
+  });
+
+  renderEditor();
+
+}
+
+function addEndScene(){
+
+  if(!editingStory)return;
+
+  editingStory.scenes.push({
+
+    type:"end",
+
+    sceneColor:"#38251b",
+
+    sceneId:
+      generateSceneId(),
+
+    endType:"auto",
+
+    text:""
+
+  });
+
+  renderEditor();
+
+}
+
+/* ==================================================
+   DIALOGUE
+================================================== */
+
+function addDialogue(sceneIndex){
+
+  const scene=
+    editingStory.scenes[
+      sceneIndex
+    ];
+
+  if(
+    !scene ||
+    scene.type!=="text"
+  )return;
+
+  scene.dialogues.push({
+
+    speaker:"そうま",
+    text:"",
+    love:0
+
+  });
+
+  renderEditor();
+
+}
+
+
+/* ==================================================
+   STORAGE STATUS
+================================================== */
+async function updateStorageStatus(){
+  const el=document.getElementById("storageStatus");
+  if(!el)return;
+  try{
+    if(!navigator.storage?.estimate){
+      el.textContent="メディア保存は端末・ブラウザの保存容量に依存します。";
+      return;
+    }
+    const e=await navigator.storage.estimate();
+    const mb=n=>Math.round(Number(n||0)/1024/1024);
+    el.textContent=`メディア保存：${mb(e.usage)}MB使用 / 推定${mb(e.quota)}MB\n※1シナリオ100MBの固定上限はありません。`;
+  }catch(err){
+    el.textContent="メディア保存は端末・ブラウザの保存容量に依存します。";
+  }
+}
+
+/* ==================================================
+   MEDIA
+================================================== */
+
+function pickMedia(
+  input,
+  callback,
+  mode
+){
+
+  const file=
+    input.files?.[0];
+
+  if(!file)return;
+
+  const isImage=
+    file.type.startsWith("image/");
+
+  const isVideo=
+    file.type.startsWith("video/");
+
+  if(
+    mode==="image" &&
+    !isImage
+  ){
+
+    alert("画像を選択してください。");
+    return;
+
+  }
+
+  if(
+    mode==="video" &&
+    !isVideo
+  ){
+
+    alert("動画を選択してください。");
+    return;
+
+  }
+
+  if(isImage){
+
+    prepareImage(
+      file,
+      false
+    )
+    .then(data=>{
+
+      callback({
+
+        name:file.name,
+        type:file.type,
+        data:data
+
+      });
+
+    });
+
+    return;
+
+  }
+
+  /* 固定の100MB/動画制限は撤廃。IndexedDBの利用可能容量まで保存する。
+     動画はBase64化せずBlobのまま保存する。
+     Base64化するとiPhone/Safariで巨大な文字列になり、
+     IndexedDB保存・ZIP生成時に動画が欠落しやすい。 */
+  /* Fileをそのまま持たず、BlobとしてIndexedDBへ保存 */
+  const videoBlob =
+    new Blob([file], {
+      type: file.type || "video/mp4"
+    });
+
+  callback({
+    name:file.name,
+    type:file.type || "video/mp4",
+    size:file.size,
+    data:videoBlob
+  });
+
+}
+
+
+function createMediaEditor(
+  title,
+  media,
+  mode,
+  onChange,
+  onDelete
+){
+
+  const box=
+    document.createElement("div");
+
+  box.className="mediaItem";
+
+  box.innerHTML=`
+
+    <label>${title}</label>
+
+    <label class="fileButton">
+
+      📱 ${title}を選択
+
+      <input
+        type="file"
+        accept="${
+          mode==="video"
+          ?
+          "video/*"
+          :
+          "image/*"
+        }">
+
+    </label>
+
+    <div class="small">
+
+      ${
+        mode==="video"
+        ?
+        "SCENE中ずっとループ再生されます。"
+        :
+        "PNGなどの透過画像も、そのまま使用できます。"
+      }
+
+    </div>
+
+    <div class="mediaPreview"></div>
+
+    <button class="subBtn danger">
+      削除
+    </button>
+
+  `;
+
+  const input=
+    box.querySelector("input");
+
+  const preview=
+    box.querySelector(
+      ".mediaPreview"
+    );
+
+  renderPreview(
+    media,
+    preview
+  );
+
+  input.onchange=()=>{
+
+    pickMedia(
+      input,
+      newMedia=>{
+
+        onChange(newMedia);
+
+        renderPreview(
+          newMedia,
+          preview
+        );
+
+      },
+      mode
+    );
+
+  };
+
+  box
+    .querySelector(".danger")
+    .onclick=()=>{
+
+      onDelete();
+
+      input.value="";
+
+      renderPreview(
+        null,
+        preview
+      );
+
+    };
+
+  return box;
+
+}
+
+
+/* Blob/Fileメディアを再生するための一時URL */
+const mediaObjectURLs = new Set();
+
+function getMediaSource(media){
+  if(!media) return "";
+
+  const data = media.data;
+
+  if(typeof Blob !== "undefined" && data instanceof Blob){
+    const url = URL.createObjectURL(data);
+    mediaObjectURLs.add(url);
+    return url;
+  }
+
+  /* iPhone/Safari対策：動画はIndexedDBにArrayBufferで保存する場合がある */
+  if(typeof ArrayBuffer !== "undefined" && data instanceof ArrayBuffer){
+    const mime = String(media.type || "video/mp4");
+    const blob = new Blob([data], {type:mime});
+    const url = URL.createObjectURL(blob);
+    mediaObjectURLs.add(url);
+    return url;
+  }
+
+  if(typeof ArrayBuffer !== "undefined" && ArrayBuffer.isView(data)){
+    const mime = String(media.type || "video/mp4");
+    const blob = new Blob([data], {type:mime});
+    const url = URL.createObjectURL(blob);
+    mediaObjectURLs.add(url);
+    return url;
+  }
+
+  return typeof data === "string" ? data : "";
+}
+
+function revokeMediaObjectURLs(){
+  for(const url of mediaObjectURLs){
+    try{ URL.revokeObjectURL(url); }catch(e){}
+  }
+  mediaObjectURLs.clear();
+}
+
+function renderPreview(
+  media,
+  container
+){
+
+  container.innerHTML="";
+
+  if(!media){
+
+    container.style.display="none";
+    return;
+
+  }
+
+  container.style.display="block";
+
+  if(
+    media.type &&
+    media.type.startsWith("video/")
+  ){
+
+    const video=
+      document.createElement("video");
+
+    video.src=getMediaSource(media);
+    video.autoplay=true;
+    video.loop=true;
+    video.muted=true;
+    video.playsInline=true;
+    video.controls=true;
+
+    container.appendChild(video);
+
+    video.play().catch(()=>{});
+
+  }else{
+
+    const img=
+      document.createElement("img");
+
+    img.src=getMediaSource(media);
+
+    container.appendChild(img);
+
+  }
+
+}
+
+
+/* ==================================================
+   RENDER EDITOR
+================================================== */
+
+function renderEditor(){
+
+  setTimeout(updateStorageStatus,0);
+
+  /*
+     SCENEを追加・並び替え・削除した際にエディタ全体を再描画すると、
+     .screen のスクロール位置が先頭へ戻って画面が上下に飛ぶことがある。
+     再描画前の位置を保存し、再描画後に同じ位置へ戻す。
+  */
+  const editorScreen =
+    document.getElementById("editorScreen");
+
+  const savedScrollTop =
+    editorScreen ? editorScreen.scrollTop : 0;
+  const savedScrollLeft =
+    editorScreen ? editorScreen.scrollLeft : 0;
+
+  const container=
+    document.getElementById(
+      "sceneEditor"
+    );
+
+  container.innerHTML="";
+
+  if(!editingStory)return;
+
+
+  /* =========================
+     シナリオBGM
+  ========================= */
+
+  const bgmBox=
+    document.createElement("div");
+
+  bgmBox.className="card";
+
+  bgmBox.innerHTML=`
+
+    <div style="
+      font-weight:bold;
+      margin-bottom:10px;">
+
+      🎵 シナリオBGM
+
+    </div>
+
+    <label class="fileButton">
+
+      🎵 BGMを選択
+
+ <input
+  type="file"
+  accept=".mp3,.m4a,.aac,.wav,.ogg,audio/mpeg,audio/mp4,audio/aac,audio/wav,audio/ogg"
+  class="storyBgmInput">
+
+    </label>
+
+    <div
+      class="small"
+      style="margin-top:8px;">
+
+      このシナリオをプレイしている間、
+      BGMを繰り返し再生します。
+
+    </div>
+
+    <div
+      class="storyBgmName"
+      style="margin-top:10px;">
+
+    </div>
+
+    <button
+      class="subBtn danger storyBgmDelete"
+      style="margin-top:10px;">
+
+      BGMを削除
+
+    </button>
+
+  `;
+
+
+  const bgmInput=
+    bgmBox.querySelector(
+      ".storyBgmInput"
+    );
+
+  const bgmName=
+    bgmBox.querySelector(
+      ".storyBgmName"
+    );
+
+
+  if(editingStory.bgm){
+
+    bgmName.textContent=
+      "🎵 "+
+      (
+        editingStory.bgm.name||
+        "BGM設定済み"
+      );
+
+  }else{
+
+    bgmName.textContent=
+      "BGMは設定されていません";
+
+  }
+
+
+  bgmInput.onchange=()=>{
+
+    const file=
+      bgmInput.files?.[0];
+
+    if(!file)return;
+
+    if(
+      !file.type.startsWith("audio/")
+    ){
+
+      alert(
+        "音声ファイルを選択してください。"
+      );
+
+      return;
+
+    }
+
+
+    const reader=
+      new FileReader();
+
+    reader.onload=()=>{
+
+      editingStory.bgm={
+
+        name:file.name,
+
+        type:file.type,
+
+        data:reader.result
+
+      };
+
+      bgmName.textContent=
+        "🎵 "+file.name;
+
+      toast("BGMを設定しました");
+
+    };
+
+    reader.readAsDataURL(file);
+
+  };
+
+
+  bgmBox
+    .querySelector(
+      ".storyBgmDelete"
+    )
+    .onclick=()=>{
+
+      editingStory.bgm=null;
+
+      bgmInput.value="";
+
+      bgmName.textContent=
+        "BGMは設定されていません";
+
+      toast("BGMを削除しました");
+
+    };
+
+
+  container.appendChild(bgmBox);
+
+
+  editingStory.scenes.forEach(
+
+    (scene,sceneIndex)=>{
+
+      const box=
+        document.createElement("div");
+
+      box.className="scene";
+
+      const sceneColor =
+        /^#[0-9A-Fa-f]{6}$/.test(String(scene.sceneColor||""))
+          ? scene.sceneColor
+          : "#5c4a18";
+
+      box.style.borderColor = sceneColor;
+
+
+      const head=
+        document.createElement("div");
+
+      head.className="sceneHead";
+      head.style.background = sceneColor;
+
+      head.innerHTML=`
+
+        <b>
+          SCENE ${sceneIndex+1}
+        </b>
+
+        <span
+          style="
+          color:#999;
+          font-size:11px;">
+
+         ${
+  scene.type==="text"
+  ?
+  "会話"
+  :
+  scene.type==="narration"
+  ?
+  "地の文"
+  :
+  scene.type==="choice"
+  ?
+  "選択肢"
+  :
+  scene.type==="chat"
+  ?
+  "CHAT"
+  :
+  scene.type==="password"
+  ?
+  "🔐 合言葉"
+  :
+  "END"
+}
+        </span>
+
+      `;
+
+      box.appendChild(head);
+
+
+      const body=
+        document.createElement("div");
+
+      body.className="sceneBody";
+
+      const colorBox =
+        document.createElement("div");
+
+      colorBox.className = "sceneColorPicker";
+
+      colorBox.innerHTML = `
+        <b style="font-size:12px;">🎨 SCENEカラー</b>
+        <input type="color" value="${sceneColor}">
+        <span class="sceneColorValue">${sceneColor}</span>
+      `;
+
+      const colorInput =
+        colorBox.querySelector('input[type="color"]');
+
+      const colorValue =
+        colorBox.querySelector(".sceneColorValue");
+
+      colorInput.oninput = e => {
+        scene.sceneColor = e.target.value;
+        box.style.borderColor = e.target.value;
+        head.style.background = e.target.value;
+        colorValue.textContent = e.target.value;
+      };
+
+      body.appendChild(colorBox);
+
+const sceneIdBox =
+  document.createElement("div");
+
+sceneIdBox.className="card";
+
+sceneIdBox.innerHTML=`
+
+  <label>
+    SCENE ID
+  </label>
+
+  <input
+    class="sceneIdInput"
+    value="${esc(scene.sceneId || "")}"
+    placeholder="scene_xxxxx">
+
+  <label style="margin-top:12px;">
+    NEXT ID（次に進むSCENE）
+  </label>
+
+  <select class="nextSceneIdSelect">
+
+    <option value="">
+      次のSCENEを指定しない（通常は次へ）
+    </option>
+
+  </select>
+
+`;
+
+body.appendChild(sceneIdBox);
+
+
+const sceneIdInput =
+  sceneIdBox.querySelector(
+    ".sceneIdInput"
+  );
+
+sceneIdInput.oninput=e=>{
+
+  scene.sceneId =
+    e.target.value.trim();
+
+};
+
+
+const nextSelect =
+  sceneIdBox.querySelector(
+    ".nextSceneIdSelect"
+  );
+
+if(nextSelect){
+
+  editingStory.scenes.forEach(
+    (target,targetIndex)=>{
+
+      if(targetIndex===sceneIndex){
+        return;
+      }
+
+      if(!target.sceneId){
+        return;
+      }
+
+      const option =
+        document.createElement(
+          "option"
+        );
+
+      option.value =
+        target.sceneId;
+
+      option.textContent =
+        "SCENE "+
+        (targetIndex+1)+
+        " ["+
+        target.sceneId+
+        "]";
+
+      if(
+        scene.nextSceneId ===
+        target.sceneId
+      ){
+
+        option.selected=true;
+
+      }
+
+      nextSelect.appendChild(
+        option
+      );
+
+    }
+  );
+
+
+  nextSelect.onchange=e=>{
+
+    scene.nextSceneId =
+      e.target.value;
+
+  };
+
+}
+
+      body.className="sceneBody";
+
+
+      /* TEXT */
+
+      if(scene.type==="text"){
+
+        const mediaBox=
+          document.createElement("div");
+
+        mediaBox.className=
+          "sceneMedia";
+
+        mediaBox.innerHTML=`
+
+          <div class="sceneMediaTitle">
+            🎬 SCENE演出
+          </div>
+          
+
+        `;
+
+        mediaBox.appendChild(
+          createMediaEditor(
+            "背景画像",
+            scene.background,
+            "image",
+            media=>{
+              scene.background=media;
+            },
+            ()=>{
+              scene.background=null;
+            }
+          )
+        );
+
+        mediaBox.appendChild(
+          createMediaEditor(
+            "キャラクター画像",
+            scene.character,
+            "image",
+            media=>{
+              scene.character=media;
+            },
+            ()=>{
+              scene.character=null;
+            }
+          )
+        );
+
+        mediaBox.appendChild(
+          createMediaEditor(
+            "SCENE動画",
+            scene.sceneVideo,
+            "video",
+            media=>{
+              scene.sceneVideo=media;
+            },
+            ()=>{
+              scene.sceneVideo=null;
+            }
+          )
+        );
+
+        body.appendChild(mediaBox);
+
+
+       scene.dialogues.forEach(
+  (dialogue,dialogueIndex)=>{
+
+    // セリフが完全に空なら枠を表示しない
+    if(
+      !String(dialogue.speaker||"").trim() &&
+      !String(dialogue.text||"").trim() &&
+      Number(dialogue.love||0)===0
+    ){
+      return;
+    }
+
+    const d=
+      document.createElement("div");
+
+    d.className="dialogue";
+            d.innerHTML=`
+
+              <div class="dialogueHead">
+
+                <div class="dialogueNumber">
+                  セリフ ${dialogueIndex+1}
+                </div>
+
+                <div class="dialogueButtons">
+
+                  <button class="up">↑</button>
+
+                  <button class="down">↓</button>
+
+                  <button class="delete">×</button>
+
+                </div>
+
+              </div>
+
+              <label>
+                キャラクター名
+              </label>
+
+              <input
+                class="speaker"
+                value="${esc(
+                  dialogue.speaker||""
+                )}">
+
+              <label
+                style="margin-top:12px;">
+                セリフ
+              </label>
+
+              <textarea
+                class="dialogueText"
+                rows="10">${esc(
+                  dialogue.text||""
+                )}</textarea>
+
+              <label
+                style="margin-top:12px;">
+                好感度
+              </label>
+
+              <input
+                class="love"
+                type="number"
+                value="${
+                  Number(
+                    dialogue.love||0
+                  )
+                }">
+
+            `;
+
+
+            d.querySelector(
+              ".speaker"
+            ).oninput=e=>{
+
+              dialogue.speaker=
+                e.target.value;
+
+            };
+
+
+            d.querySelector(
+              ".dialogueText"
+            ).oninput=e=>{
+
+              dialogue.text=
+                e.target.value;
+
+            };
+
+
+            d.querySelector(
+              ".love"
+            ).oninput=e=>{
+
+              dialogue.love=
+                Number(
+                  e.target.value
+                );
+
+            };
+
+
+            d.querySelector(
+              ".up"
+            ).onclick=()=>{
+
+              if(dialogueIndex<=0)return;
+
+              [
+                scene.dialogues[
+                  dialogueIndex
+                ],
+                scene.dialogues[
+                  dialogueIndex-1
+                ]
+              ]=[
+                scene.dialogues[
+                  dialogueIndex-1
+                ],
+                scene.dialogues[
+                  dialogueIndex
+                ]
+              ];
+
+              renderEditor();
+
+            };
+
+
+            d.querySelector(
+              ".down"
+            ).onclick=()=>{
+
+              if(
+                dialogueIndex>=
+                scene.dialogues.length-1
+              )return;
+
+              [
+                scene.dialogues[
+                  dialogueIndex
+                ],
+                scene.dialogues[
+                  dialogueIndex+1
+                ]
+              ]=[
+                scene.dialogues[
+                  dialogueIndex+1
+                ],
+                scene.dialogues[
+                  dialogueIndex
+                ]
+              ];
+
+              renderEditor();
+
+            };
+
+
+            d.querySelector(
+              ".delete"
+            ).onclick=()=>{
+
+               if(
+  scene.dialogues.length<=0
+){
+  return;
+}
+              scene.dialogues.splice(
+                dialogueIndex,
+                1
+              );
+
+              renderEditor();
+
+            };
+
+
+            body.appendChild(d);
+
+          }
+        );
+
+
+        const add=
+          document.createElement("button");
+
+        add.className="mainBtn";
+
+        add.textContent=
+          "＋ セリフを追加";
+
+        add.onclick=()=>{
+
+          addDialogue(sceneIndex);
+
+        };
+
+        body.appendChild(add);
+
+      }
+
+
+      /* NARRATION */
+
+      if(scene.type==="narration"){
+
+        const mediaBox=document.createElement("div");
+        mediaBox.className="sceneMedia";
+        mediaBox.innerHTML=`
+          <div class="sceneMediaTitle">📖 地の文演出</div>
+          
+        `;
+
+        mediaBox.appendChild(
+          createMediaEditor(
+            "背景画像",
+            scene.background,
+            "image",
+            media=>{ scene.background=media; },
+            ()=>{ scene.background=null; }
+          )
+        );
+
+        body.appendChild(mediaBox);
+
+        if(!Array.isArray(scene.narrations)){
+          scene.narrations=[{text:scene.text||""}];
+        }
+
+        scene.narrations.forEach(
+          (narration,narrationIndex)=>{
+
+            const narrationBox=document.createElement("div");
+            narrationBox.className="dialogue";
+            narrationBox.innerHTML=`
+              <div class="dialogueHead">
+                <div class="dialogueNumber">
+                  地の文 ${narrationIndex+1}
+                </div>
+                <div class="dialogueButtons">
+                  <button class="up">↑</button>
+                  <button class="down">↓</button>
+                  <button class="delete">×</button>
+                </div>
+              </div>
+
+              <label>地の文</label>
+              <textarea
+                class="narrationText"
+                placeholder="例：窓の外では、静かな雨が降り続いていた。">${esc(narration.text||"")}</textarea>
+            `;
+
+            narrationBox.querySelector(".narrationText").oninput=e=>{
+              narration.text=e.target.value;
+              if(narrationIndex===0){
+                scene.text=e.target.value;
+              }
+            };
+
+            narrationBox.querySelector(".up").onclick=()=>{
+              if(narrationIndex<=0)return;
+              [
+                scene.narrations[narrationIndex],
+                scene.narrations[narrationIndex-1]
+              ]=[
+                scene.narrations[narrationIndex-1],
+                scene.narrations[narrationIndex]
+              ];
+              scene.text=scene.narrations[0]?.text||"";
+              renderEditor();
+            };
+
+            narrationBox.querySelector(".down").onclick=()=>{
+              if(narrationIndex>=scene.narrations.length-1)return;
+              [
+                scene.narrations[narrationIndex],
+                scene.narrations[narrationIndex+1]
+              ]=[
+                scene.narrations[narrationIndex+1],
+                scene.narrations[narrationIndex]
+              ];
+              scene.text=scene.narrations[0]?.text||"";
+              renderEditor();
+            };
+
+            narrationBox.querySelector(".delete").onclick=()=>{
+              if(scene.narrations.length<=1){
+                scene.narrations[0].text="";
+                scene.text="";
+                renderEditor();
+                return;
+              }
+              scene.narrations.splice(narrationIndex,1);
+              scene.text=scene.narrations[0]?.text||"";
+              renderEditor();
+            };
+
+            body.appendChild(narrationBox);
+          }
+        );
+
+        const add=document.createElement("button");
+        add.className="mainBtn";
+        add.textContent="＋ 地の文を追加";
+        add.onclick=()=>{
+          addNarration(sceneIndex);
+        };
+        body.appendChild(add);
+
+      }
+
+
+      /* CHOICE */
+
+      if(scene.type==="choice"){
+
+        body.innerHTML=`
+
+          <div class="choiceList"></div>
+
+          <button class="subBtn addChoice">
+            ＋ 選択肢を追加
+          </button>
+
+        `;
+
+        const list=
+          body.querySelector(
+            ".choiceList"
+          );
+
+
+        scene.choices.forEach(
+          (choice,choiceIndex)=>{
+
+            const c=
+              document.createElement("div");
+
+            c.className="card";
+
+            c.innerHTML=`
+
+              <label>
+                選択肢
+              </label>
+
+              <input
+                class="choiceText"
+                value="${esc(
+                  choice.text||""
+                )}">
+
+              <label
+                style="margin-top:10px;">
+                分岐ID（自動）
+              </label>
+
+              <input
+                class="choiceBranchId"
+                value="${esc(choice.branchId || "")}"
+                readonly>
+
+              <div class="small" style="margin-top:5px;">
+                この選択肢を選ぶと、このIDのフラグがONになります。
+              </div>
+
+              <label
+                style="margin-top:10px;">
+                好感度
+              </label>
+
+              <input
+                class="choiceLove"
+                type="number"
+                value="${
+                  Number(
+                    choice.love||0
+                  )
+                }">
+
+              <label
+                style="margin-top:10px;">
+                移動先
+              </label>
+
+              <select class="choiceNext"></select>
+
+              <button class="subBtn danger">
+                削除
+              </button>
+
+            `;
+
+
+            c.querySelector(
+              ".choiceText"
+            ).oninput=e=>{
+
+              choice.text=
+                e.target.value;
+
+            };
+
+
+            c.querySelector(
+              ".choiceLove"
+            ).oninput=e=>{
+
+              choice.love=
+                Number(
+                  e.target.value
+                );
+
+            };
+
+
+            const select=
+              c.querySelector(
+                ".choiceNext"
+              );
+
+
+           editingStory.scenes.forEach(
+  (target,targetIndex)=>{
+
+    if(targetIndex===sceneIndex){
+      return;
+    }
+
+    if(!target.sceneId){
+      return;
+    }
+
+    const option =
+      document.createElement(
+        "option"
+      );
+
+    option.value =
+      target.sceneId;
+
+    option.textContent =
+      "SCENE "+
+      (targetIndex+1)+
+      " ["+
+      target.sceneId+
+      "]";
+
+    if(
+      choice.targetSceneId ===
+      target.sceneId
+    ){
+
+      option.selected=true;
+
+    }
+
+    select.appendChild(option);
+
+  }
+);
+
+
+           select.onchange=e=>{
+
+  choice.targetSceneId =
+    e.target.value;
+
+};
+
+            c.querySelector(
+              ".danger"
+            ).onclick=()=>{
+
+              scene.choices.splice(
+                choiceIndex,
+                1
+              );
+
+              renderEditor();
+
+            };
+
+
+            list.appendChild(c);
+
+          }
+        );
+
+
+        body.querySelector(
+          ".addChoice"
+        ).onclick=()=>{
+
+          scene.choices.push({
+
+            text:"新しい選択肢",
+
+            love:0,
+
+            branchId:generateBranchId(),
+
+           targetSceneId:""
+
+          });
+
+          renderEditor();
+
+        };
+
+      }
+
+/* CHAT */
+
+if(scene.type==="chat"){
+
+
+  const chatInfo=
+    document.createElement("div");
+
+  chatInfo.className="small";
+
+  chatInfo.style.marginBottom="12px";
+
+  chatInfo.textContent=
+    "名前とメッセージを登録すると、プレイ時にチャット形式で順番に表示されます。";
+
+  body.appendChild(chatInfo);
+
+  const chatBackgroundBox =
+    createMediaEditor(
+      "CHAT背景画像",
+      scene.background,
+      "image",
+      media=>{
+        scene.background=media;
+      },
+      ()=>{
+        scene.background=null;
+      }
+    );
+
+  body.appendChild(chatBackgroundBox);
+
+
+  scene.messages.forEach(
+    (message,messageIndex)=>{
+
+      const chat=
+        document.createElement("div");
+
+      chat.className="card";
+
+      chat.innerHTML=`
+
+        <div
+          style="
+          display:flex;
+          justify-content:space-between;
+          align-items:center;
+          margin-bottom:12px;">
+
+          <b>
+            message ${messageIndex+1}
+          </b>
+
+          <button
+            class="subBtn danger deleteChatMessage"
+            style="
+            width:auto;
+            margin:0;
+            padding:7px 12px;">
+
+            × 削除
+
+          </button>
+
+        </div>
+
+
+        <label>
+          名前
+        </label>
+
+        <input
+          class="chatSpeaker"
+          value="${esc(
+            message.speaker||""
+          )}"
+          placeholder="例：そうま">
+
+
+        <label
+          style="margin-top:12px;">
+
+          CHATメッセージ
+
+        </label>
+
+        <textarea
+          class="chatText"
+          rows="10"
+          placeholder="メッセージを入力">${esc(
+            message.text||""
+          )}</textarea>
+
+<label style="margin-top:12px;">
+  CHAT画像
+</label>
+
+<label class="fileButton">
+
+  📷 画像を選択
+
+  <input
+    type="file"
+    accept="image/*"
+    class="chatImageInput">
+
+</label>
+
+<div class="mediaPreview chatImagePreview"></div>
+
+<button
+  class="subBtn danger chatImageDelete">
+
+  画像を削除
+
+</button>
+
+      `;
+
+
+      chat
+        .querySelector(".chatSpeaker")
+        .oninput=e=>{
+
+          message.speaker=
+            e.target.value;
+
+        };
+
+
+      chat
+        .querySelector(".chatText")
+        .oninput=e=>{
+
+          message.text=
+            e.target.value;
+
+        };
+
+
+      chat
+        .querySelector(
+          ".deleteChatMessage"
+        )
+        .onclick=()=>{
+
+          scene.messages.splice(
+            messageIndex,
+            1
+          );
+
+          renderEditor();
+
+        };
+
+/* CHAT画像 */
+
+const chatImageInput =
+  chat.querySelector(".chatImageInput");
+
+const chatImagePreview =
+  chat.querySelector(".chatImagePreview");
+
+renderPreview(
+  message.image,
+  chatImagePreview
+);
+
+chatImageInput.onchange=()=>{
+
+  pickMedia(
+    chatImageInput,
+    newMedia=>{
+
+      message.image=newMedia;
+
+      renderPreview(
+        newMedia,
+        chatImagePreview
+      );
+
+    },
+    "image"
+  );
+
+};
+
+
+chat
+  .querySelector(".chatImageDelete")
+  .onclick=()=>{
+
+    message.image=null;
+
+    chatImageInput.value="";
+
+    renderPreview(
+      null,
+      chatImagePreview
+    );
+
+  };
+
+      body.appendChild(chat);
+
+    }
+  );
+
+
+  const addChatMessage=
+    document.createElement("button");
+
+  addChatMessage.className=
+    "mainBtn";
+
+  addChatMessage.textContent=
+    "＋ messageを追加";
+
+  addChatMessage.onclick=()=>{
+
+   scene.messages.push({
+
+  speaker:"そうま",
+
+  text:"",
+
+  image:null
+
+});
+
+    renderEditor();
+
+  };
+
+  body.appendChild(
+    addChatMessage
+  );
+
+}
+
+      /* PASSWORD SCENE */
+
+      if(scene.type==="password"){
+
+        const passwordContent=document.createElement("div");
+
+        passwordContent.innerHTML=`
+
+          <div class="small" style="margin-bottom:14px;">
+            このSCENEに到達すると合言葉入力画面が表示され、正解するまで次へ進めません。
+          </div>
+
+          <label>
+            問題文
+          </label>
+
+          <textarea class="scenePasswordQuestionEditor" placeholder="例：そうまが初めてくれたプレゼントは？">${esc(scene.passwordQuestion||"")}</textarea>
+
+          <label style="margin-top:12px;">
+            正解の合言葉
+          </label>
+
+          <input class="scenePasswordAnswerEditor" value="${esc(scene.passwordAnswer||"")}" placeholder="例：ネックレス">
+
+          <label style="margin-top:12px;">
+            ヒント（任意）
+          </label>
+
+          <textarea class="scenePasswordHintEditor" placeholder="例：首につけるもの">${esc(scene.passwordHint||"")}</textarea>
+
+        `;
+
+        passwordContent.querySelector(".scenePasswordQuestionEditor").oninput=e=>{
+          scene.passwordQuestion=e.target.value;
+        };
+
+        passwordContent.querySelector(".scenePasswordAnswerEditor").oninput=e=>{
+          scene.passwordAnswer=e.target.value;
+        };
+
+        passwordContent.querySelector(".scenePasswordHintEditor").oninput=e=>{
+          scene.passwordHint=e.target.value;
+        };
+
+        body.appendChild(passwordContent);
+
+      }
+
+      /* END */
+
+      if(scene.type==="end"){
+
+        const endContent = document.createElement("div");
+
+        endContent.innerHTML=`
+
+          <label>
+            ENDタイプ
+          </label>
+
+          <select class="endType">
+
+            <option value="auto">
+              好感度で自動判定
+            </option>
+
+            <option value="happy">
+              HAPPY END
+            </option>
+
+            <option value="normal">
+              NORMAL END
+            </option>
+
+            <option value="bad">
+              BAD END
+            </option>
+
+          </select>
+
+          <label
+            style="margin-top:12px;">
+            ENDメッセージ
+          </label>
+
+          <textarea
+            class="endText">${esc(
+              scene.text||""
+            )}</textarea>
+
+        `;
+
+        body.appendChild(endContent);
+
+        const endType=
+          endContent.querySelector(
+            ".endType"
+          );
+
+        endType.value=
+          scene.endType||"auto";
+
+        endType.onchange=e=>{
+
+          scene.endType=
+            e.target.value;
+
+        };
+
+        endContent.querySelector(
+          ".endText"
+        ).oninput=e=>{
+
+          scene.text=
+            e.target.value;
+
+        };
+
+      }
+
+
+      box.appendChild(body);
+
+
+      const footer=
+        document.createElement("div");
+
+      footer.className=
+        "sceneFooter";
+
+
+      const up=
+        document.createElement("button");
+
+      up.textContent="↑ SCENE";
+
+      up.onclick=()=>{
+
+        if(sceneIndex<=0)return;
+
+        [
+          editingStory.scenes[
+            sceneIndex
+          ],
+          editingStory.scenes[
+            sceneIndex-1
+          ]
+        ]=[
+          editingStory.scenes[
+            sceneIndex-1
+          ],
+          editingStory.scenes[
+            sceneIndex
+          ]
+        ];
+
+        renderEditor();
+
+      };
+
+
+      const down=
+        document.createElement("button");
+
+      down.textContent="↓ SCENE";
+
+      down.onclick=()=>{
+
+        if(
+          sceneIndex>=
+          editingStory.scenes.length-1
+        )return;
+
+        [
+          editingStory.scenes[
+            sceneIndex
+          ],
+          editingStory.scenes[
+            sceneIndex+1
+          ]
+        ]=[
+          editingStory.scenes[
+            sceneIndex+1
+          ],
+          editingStory.scenes[
+            sceneIndex
+          ]
+        ];
+
+        renderEditor();
+
+      };
+
+
+      const del=
+        document.createElement("button");
+
+      del.textContent="SCENE削除";
+
+      del.onclick=()=>{
+
+        if(
+          !confirm(
+            "このSCENEを削除しますか？"
+          )
+        )return;
+
+        editingStory.scenes.splice(
+          sceneIndex,
+          1
+        );
+
+        renderEditor();
+
+      };
+
+
+      footer.appendChild(up);
+      footer.appendChild(down);
+      footer.appendChild(del);
+
+      box.appendChild(footer);
+
+      container.appendChild(box);
+
+    }
+  );
+
+}
+
+
+/* ==================================================
+   SAVE STORY
+================================================== */
+
+
+
+  /* 再描画後も、ユーザーが見ていた位置を維持する */
+  if(editorScreen){
+    requestAnimationFrame(()=>{
+      editorScreen.scrollTop = savedScrollTop;
+      editorScreen.scrollLeft = savedScrollLeft;
+    });
+  }
+
+async function hashEditPassword(password){
+  const data=new TextEncoder().encode(String(password ?? ""));
+  const digest=await crypto.subtle.digest("SHA-256",data);
+  return Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+
+function clearEditPassword(){
+  if(!editingStory)return;
+  if(!editingStory.editPasswordHash){
+    document.getElementById("editPassword").value="";
+    toast("編集ロックは設定されていません");
+    return;
+  }
+  const password=prompt("現在の編集パスワードを入力してください。");
+  if(password===null)return;
+  hashEditPassword(password).then(hash=>{
+    if(hash!==editingStory.editPasswordHash){
+      alert("編集パスワードが違います。");
+      return;
+    }
+    editingStory.editPasswordHash="";
+    document.getElementById("editPassword").value="";
+    toast("編集ロックを解除しました");
+  });
+}
+
+async function saveStory(){
+
+  if(!editingStory)return;
+
+
+  editingStory.folderTitle=
+    document
+      .getElementById(
+        "folderTitle"
+      )
+      .value.trim();
+
+  editingStory.title=
+    document
+      .getElementById(
+        "storyTitle"
+      )
+      .value.trim();
+
+
+  editingStory.description=
+    document
+      .getElementById(
+        "storyDescription"
+      )
+      .value.trim();
+
+
+  editingStory.notifyDate=
+    document
+      .getElementById(
+        "notifyDate"
+      )
+      .value;
+
+
+  editingStory.notifyTime=
+    document
+      .getElementById(
+        "notifyTime"
+      )
+      .value;
+
+
+  editingStory.notifyMessage=
+    document
+      .getElementById(
+        "notifyMessage"
+      )
+      .value.trim();
+
+
+  editingStory.passwordQuestion=
+    document
+      .getElementById(
+        "passwordQuestion"
+      )
+      .value.trim();
+
+
+  editingStory.passwordAnswer=
+    document
+      .getElementById(
+        "passwordAnswer"
+      )
+      .value.trim();
+const editPasswordInput=document.getElementById("editPassword");
+  const newEditPassword=editPasswordInput ? editPasswordInput.value : "";
+
+  if(newEditPassword.trim()){
+    editingStory.editPasswordHash=await hashEditPassword(newEditPassword);
+  }
+
+  if(!editingStory.title){
+
+    alert(
+      "シナリオタイトルを入力してください。"
+    );
+
+    return;
+
+  }
+
+
+  if(!editingStory.scenes.length){
+
+    alert(
+      "SCENEを追加してください。"
+    );
+
+    return;
+
+  }
+
+
+  normalizeStory(
+    editingStory
+  );
+
+
+  try{
+
+    await saveToDB(
+      editingStory
+    );
+
+    toast(
+      "シナリオを保存しました"
+    );
+
+    await openStories();
+
+  }catch(error){
+
+    console.error(error);
+
+    alert(
+      "保存できませんでした。\n"+
+      "画像や動画の容量が大きすぎる可能性があります。"
+    );
+
+  }
+
+}
+
+/* ==================================================
+   STORY BGM
+================================================== */
+
+let storyBGM = null;
+let storyBGMData = null;
+let storyBGMShouldPlay = false;
+
+function stopStoryBGM(){
+
+  /* まず「再開してよい」という状態を即座に解除 */
+  storyBGMShouldPlay = false;
+
+  const audio = storyBGM;
+
+  /*
+    参照を先に無効化。
+    非同期処理やイベントが後から走っても、
+    このBGMを再開できないようにする。
+  */
+  storyBGM = null;
+  storyBGMData = null;
+
+  if(audio){
+
+    try{
+      audio.onplay = null;
+      audio.onplaying = null;
+      audio.onpause = null;
+      audio.onended = null;
+      audio.onerror = null;
+    }catch(e){}
+
+    try{
+      audio.pause();
+    }catch(e){}
+
+    try{
+      audio.currentTime = 0;
+    }catch(e){}
+
+    try{
+      audio.removeAttribute("src");
+    }catch(e){}
+
+    try{
+      audio.load();
+    }catch(e){}
+
+  }
+
+}
+
+
+
+function playStoryBGM(){
+
+  const data = playingStory?.bgm?.data;
+
+  if(!data)return;
+
+  /*
+    同じBGMなら作り直さない。
+    SCENE切替・ループ動画切替で頭に戻らない。
+  */
+  if(
+    storyBGM &&
+    storyBGMData === data
+  ){
+
+    storyBGMShouldPlay = true;
+
+    if(storyBGM.paused){
+      storyBGM.play().catch(error=>{
+        console.warn("BGM再生待機:", error);
+      });
+    }
+
+    return;
+
+  }
+
+  stopStoryBGM();
+
+  storyBGMShouldPlay = true;
+  storyBGMData = data;
+
+  const audio = new Audio();
+
+  audio.src = data;
+  audio.loop = true;
+  audio.volume = 0.7;
+  audio.preload = "auto";
+  audio.playsInline = true;
+
+  audio.addEventListener("ended", ()=>{
+
+    if(
+      storyBGMShouldPlay &&
+      playingStory &&
+      storyBGM === audio
+    ){
+
+      audio.currentTime = 0;
+
+      audio.play().catch(()=>{});
+
+    }
+
+  });
+
+  storyBGM = audio;
+
+  /*
+    シナリオ開始ボタンのユーザー操作から呼ばれる。
+  */
+  audio.play().catch(error=>{
+    console.warn("BGM再生待機:", error);
+  });
+
+}
+
+
+function resumeStoryBGM(){
+
+  /*
+    resumeは「現在シナリオをプレイ中」の場合だけ。
+    END/閉じる後は絶対に再開しない。
+  */
+  if(
+    !playingStory ||
+    !storyBGMShouldPlay
+  ){
+    return;
+  }
+
+  const data = playingStory?.bgm?.data;
+
+  if(!data)return;
+
+  if(
+    !storyBGM ||
+    storyBGMData !== data
+  ){
+
+    playStoryBGM();
+    return;
+
+  }
+
+  if(storyBGM.paused){
+
+    storyBGM.play().catch(error=>{
+      console.warn("BGM再開待機:", error);
+    });
+
+  }
+
+}
+
+
+/*
+  ループ動画・SCENE動画の再生でBGMを止めない。
+  動画イベントでは「再生中なら復帰確認」だけ行う。
+*/
+function bindStoryBGMToVideos(){
+
+  ["backgroundVideo","sceneVideo"].forEach(id=>{
+
+    const video = document.getElementById(id);
+
+    if(!video)return;
+
+    video.addEventListener("play", ()=>{
+      resumeStoryBGM();
+    });
+
+    video.addEventListener("playing", ()=>{
+      resumeStoryBGM();
+    });
+
+  });
+
+}
+
+setTimeout(bindStoryBGMToVideos, 0);
+
+
+/*
+  アプリ復帰時も、まだシナリオをプレイ中なら復帰。
+  END/閉じる後はstoryBGMShouldPlay=falseなので再開しない。
+*/
+document.addEventListener("visibilitychange", ()=>{
+
+  if(
+    document.visibilityState === "visible" &&
+    playingStory &&
+    storyBGMShouldPlay
+  ){
+
+    resumeStoryBGM();
+
+  }
+
+});
+
+/* ==================================================
+   PLAY
+================================================== */
+
+async function playStoryObject(
+  story,
+  resume=true
+){
+
+  playingStory=
+    story;
+
+  /*
+    PLAY直後のユーザー操作中にBGM開始を実行。
+    iPhoneの自動再生制限を避けるため、ここでは再生処理を最優先する。
+  */
+  if(
+    storyBGMData!==playingStory?.bgm?.data ||
+    !storyBGM
+  ){
+    playStoryBGM();
+  }else{
+    resumeStoryBGM();
+  }
+
+  normalizeStory(
+    playingStory
+  );
+
+  /* 初回プレイしたらNEWを解除 */
+  if(playingStory.isNew){
+    playingStory.isNew=false;
+    saveToDB(playingStory).catch(()=>{});
+  }
+
+
+  const progress=
+    playingStory.playProgress;
+
+
+  if(
+    resume &&
+    progress &&
+    !progress.completed
+  ){
+
+    currentScene=
+      Math.max(
+        0,
+        Number(
+          progress.scene||0
+        )
+      );
+
+    currentDialogue=
+      Math.max(
+        0,
+        Number(
+          progress.dialogue||0
+        )
+      );
+
+    love=
+      Number(
+        progress.love||0
+      );
+
+
+  }else{
+
+    currentScene=0;
+    currentDialogue=0;
+    love=0;
+    playingStory.playProgress=null;
+
+  }
+
+
+  document
+    .getElementById(
+      "gameScreen"
+    )
+    .style.display="block";
+
+  document
+    .getElementById(
+      "storyStartLayer"
+    )
+    .style.display="none";
+
+  document
+    .getElementById(
+      "lockScreen"
+    )
+    .style.display="none";
+
+  document
+    .getElementById(
+      "choiceLayer"
+    )
+    .style.display="none";
+
+document
+  .getElementById(
+    "chatSceneLayer"
+  )
+  .style.display="none";
+
+  document
+    .getElementById(
+      "endLayer"
+    )
+    .style.display="none";
+
+  document
+    .getElementById("scenePasswordLayer")
+    .style.display="none";
+
+
+  showScene();
+
+}
+
+
+async function playStory(
+  id,
+  resume=true
+){
+
+  stories=
+    await getStories();
+
+  const story=
+    stories.find(
+      s=>s.id===id
+    );
+
+  if(!story){
+
+    alert(
+      "シナリオが見つかりません。"
+    );
+
+    return;
+
+  }
+
+  playStoryObject(
+    story,
+    resume
+  );
+
+}
+
+/* ==================================================
+   SCENE IDで移動
+================================================== */
+
+function goToSceneById(sceneId){
+
+  if(!playingStory)return;
+
+  const index =
+    playingStory.scenes.findIndex(
+      scene =>
+        String(scene.sceneId || "").trim() ===
+        String(sceneId || "").trim()
+    );
+
+  if(index === -1){
+
+    alert(
+      "移動先のSCENE IDが見つかりません。\n" +
+      sceneId
+    );
+
+    return;
+  }
+
+  currentScene = index;
+
+  currentDialogue = 0;
+
+  savePlayProgress();
+
+  showScene();
+
+}
+
+/* ==================================================
+   SHOW SCENE
+================================================== */
+
+/* SCENEごとの表示フラグ機能は廃止。
+   分岐フラグは「次のシナリオの解放」にのみ使用します。 */
+function isSceneAvailable(scene){
+  return true;
+}
+
+function moveToNextAvailableScene(startIndex){
+  const scenes=playingStory?.scenes||[];
+  const index=Math.max(0,Number(startIndex)||0);
+
+  if(index < scenes.length){
+    currentScene=index;
+    currentDialogue=0;
+    savePlayProgress();
+    showScene();
+    return true;
+  }
+
+  currentScene=scenes.length;
+  showScene();
+  return false;
+}
+
+
+function showScene(){
+
+  stopSceneVideo();
+
+
+  const scene=
+    playingStory?.scenes[
+      currentScene
+    ];
+
+  /* CHAT以外のSCENEではCHAT画面を消す */
+  if(scene?.type !== "chat"){
+
+    const chatLayer =
+      document.getElementById(
+        "chatSceneLayer"
+      );
+
+    if(chatLayer){
+      chatLayer.style.display = "none";
+    }
+
+    const chatMessages =
+      document.getElementById("chatMessages");
+
+    if(chatMessages){
+      chatMessages.style.backgroundImage = "";
+    }
+
+  }
+
+  if(!scene){
+
+    showEnd();
+
+    return;
+
+  }
+
+
+  document
+    .getElementById(
+      "sceneNumber"
+    )
+    .textContent=
+      currentScene+1;
+
+
+  if(scene.type==="password"){
+
+    showScenePassword(scene);
+    return;
+
+  }
+
+  if(scene.type==="narration"){
+
+    showSceneBackground(scene.background);
+    showSceneCharacter(null);
+    stopSceneVideo();
+
+    const message=document.getElementById("message");
+    const name=document.getElementById("name");
+
+    stopNarrationTypewriter();
+    message.classList.add("narrationMode");
+    message.style.display="block";
+    name.textContent="";
+    name.style.display="none";
+
+    const narrations=
+      Array.isArray(scene.narrations)
+        ? scene.narrations
+        : [{text:scene.text||""}];
+
+    if(currentDialogue>=narrations.length){
+      currentDialogue=0;
+    }
+
+    typeNarrationText(
+      narrations[currentDialogue]?.text||""
+    );
+
+    document.getElementById("love").textContent=love;
+    savePlayProgress();
+    return;
+
+  }
+
+  if(scene.type==="text"){
+
+    stopNarrationTypewriter();
+    document.getElementById("message").classList.remove("narrationMode");
+    document.getElementById("name").style.display="block";
+
+    showSceneBackground(
+      scene.background
+    );
+
+    showSceneCharacter(
+      scene.character
+    );
+
+    showSceneVideo(
+      scene.sceneVideo
+    );
+
+    showDialogue();
+
+    return;
+
+  }
+
+
+ if(scene.type==="choice"){
+
+  showChoices(
+    scene.choices||[]
+  );
+
+  savePlayProgress();
+
+  return;
+
+}
+
+
+/* CHAT */
+
+if(scene.type==="chat"){
+
+  showChatScene();
+
+  return;
+
+}
+
+
+if(scene.type==="end"){
+
+  showEnd(scene);
+
+}
+}
+
+function showScenePassword(scene){
+
+  const layer=document.getElementById("scenePasswordLayer");
+  const question=document.getElementById("scenePasswordQuestionDisplay");
+  const input=document.getElementById("scenePasswordInput");
+  const hint=document.getElementById("scenePasswordHintDisplay");
+
+  if(!layer || !scene)return;
+
+  scenePasswordReturnIndex=currentScene;
+
+  question.textContent=scene.passwordQuestion || "合言葉を入力してください。";
+  hint.textContent=scene.passwordHint ? "💡 ヒント："+scene.passwordHint : "";
+  input.value="";
+  layer.style.display="flex";
+
+  setTimeout(()=>input.focus(),100);
+
+}
+
+function checkScenePassword(){
+
+  const scene=playingStory?.scenes?.[scenePasswordReturnIndex];
+  if(!scene || scene.type!=="password")return;
+
+  const input=document.getElementById("scenePasswordInput").value.trim();
+  const answer=String(scene.passwordAnswer||"").trim();
+
+  if(!answer){
+    toast("この合言葉SCENEには正解が設定されていません");
+    return;
+  }
+
+  if(input===answer){
+
+    document.getElementById("scenePasswordLayer").style.display="none";
+    scenePasswordUnlockedIndex=scenePasswordReturnIndex;
+
+    if(goToNextSceneById(scene))return;
+
+    moveToNextAvailableScene(currentScene+1);
+
+  }else{
+
+    toast("合言葉が違います");
+    document.getElementById("scenePasswordInput").value="";
+
+  }
+
+}
+
+function showChatScene(){
+
+  const scene=
+    playingStory?.scenes?.[currentScene];
+
+  if(
+    !scene ||
+    scene.type!=="chat"
+  ){
+    return;
+  }
+
+  const messages=
+    Array.isArray(scene.messages)
+      ? scene.messages
+      : [];
+
+  const layer=
+    document.getElementById(
+      "chatSceneLayer"
+    );
+
+  const messageArea=
+    document.getElementById(
+      "chatMessages"
+    );
+
+  const headerName=
+    document.getElementById(
+      "chatHeaderName"
+    );
+
+
+  /* メッセージがない場合 */
+
+  if(messages.length===0){
+
+    layer.style.display="none";
+
+    moveToNextAvailableScene(currentScene+1);
+
+    return;
+
+  }
+
+
+  /* 全メッセージ終了 */
+
+  if(
+    currentDialogue>=messages.length
+  ){
+
+    layer.style.display="none";
+
+    moveToNextAvailableScene(currentScene+1);
+
+    return;
+
+  }
+
+
+  /* 通常のゲーム画面を隠す */
+
+  document
+    .getElementById("message")
+    .style.display="none";
+
+  document
+    .getElementById("choiceLayer")
+    .style.display="none";
+
+  showSceneBackground(null);
+  showSceneCharacter(null);
+  stopSceneVideo();
+
+  const chatBackgroundArea =
+    document.getElementById("chatMessages");
+
+  if(scene.background?.data){
+    chatBackgroundArea.style.backgroundImage =
+      `url("${scene.background.data}")`;
+    chatBackgroundArea.style.backgroundSize = "cover";
+    chatBackgroundArea.style.backgroundPosition = "center center";
+    chatBackgroundArea.style.backgroundRepeat = "no-repeat";
+  }else{
+    chatBackgroundArea.style.backgroundImage = "";
+    chatBackgroundArea.style.backgroundSize = "";
+    chatBackgroundArea.style.backgroundPosition = "";
+    chatBackgroundArea.style.backgroundRepeat = "";
+  }
+
+
+  /* CHAT画面を表示 */
+
+  layer.style.display="flex";
+
+
+  /*
+    最初のメッセージなら
+    チャット欄を空にする
+  */
+
+  if(currentDialogue===0){
+
+    messageArea.innerHTML="";
+
+  }
+
+
+  /*
+    現在のメッセージまで表示
+  */
+
+  messageArea.innerHTML="";
+
+
+  for(
+    let i=0;
+    i<=currentDialogue &&
+    i<messages.length;
+    i++
+  ){
+
+    const message=
+      messages[i];
+
+    const row=
+      document.createElement("div");
+
+    /*
+      名前によって左右を変更
+
+      最初に登録した名前を左側、
+      それ以外を右側にする
+    */
+
+    const firstSpeaker=
+      replacePlayerTags(messages[0]?.speaker||"");
+
+    const resolvedSpeaker=
+      replacePlayerTags(message.speaker||"");
+
+    const isLeft=
+      resolvedSpeaker===firstSpeaker;
+
+    row.className=
+      "chatRow "+
+      (isLeft ? "left" : "right");
+
+
+    const area=
+      document.createElement("div");
+
+    area.className=
+      "chatBubbleArea";
+
+
+    const name=
+      document.createElement("div");
+
+    name.className="chatName";
+
+    name.textContent=
+      resolvedSpeaker;
+
+
+    const bubble =
+      document.createElement("div");
+
+    bubble.className = "chatBubble";
+
+
+    /* CHAT画像 */
+
+    if(message.image?.data){
+
+      bubble.classList.add("hasImage");
+
+      const img =
+        document.createElement("img");
+
+      img.className = "chatBubbleImage";
+
+      img.src =
+        message.image.data;
+
+      img.alt = "";
+
+      bubble.appendChild(img);
+
+    }
+
+
+    /* CHATメッセージ */
+
+    if(
+      String(message.text || "").trim()
+    ){
+
+      const text =
+        document.createElement("div");
+
+      text.className =
+        "chatBubbleText";
+
+      text.textContent =
+        replacePlayerTags(message.text || "");
+
+      bubble.appendChild(text);
+
+    }
+
+
+    area.appendChild(name);
+    area.appendChild(bubble);
+
+    row.appendChild(area);
+
+    messageArea.appendChild(row);
+
+  }
+
+
+  /*
+    ヘッダー名
+  */
+
+  headerName.textContent=
+    replacePlayerTags(messages[0]?.speaker||"CHAT");
+
+
+  /*
+    一番下までスクロール
+  */
+
+  requestAnimationFrame(()=>{
+
+    messageArea.scrollTop=
+      messageArea.scrollHeight;
+
+  });
+
+
+  savePlayProgress();
+
+}
+
+function goToNextScene(){
+
+  if(!playingStory)return;
+
+  const scene =
+    playingStory.scenes?.[
+      currentScene
+    ];
+
+  if(!scene){
+
+    showEnd();
+
+    return;
+  }
+
+
+  if(scene.nextSceneId){
+
+    goToSceneById(
+      scene.nextSceneId
+    );
+
+    return;
+
+  }
+
+
+  /* 次のSCENE IDが未設定なら
+     今まで通り1つ下へ */
+
+  moveToNextAvailableScene(currentScene+1);
+
+}
+
+function showDialogue(){
+
+  const scene =
+    playingStory?.scenes?.[currentScene];
+
+  if(
+    !scene ||
+    scene.type !== "text"
+  ){
+    return;
+  }
+
+if(
+  !Array.isArray(scene.dialogues) ||
+  scene.dialogues.length === 0
+){
+
+  document.getElementById("name").textContent = "";
+
+  document.getElementById("text").textContent = "";
+
+  document.getElementById("message").style.display = "block";
+
+  savePlayProgress();
+
+  return;
+}
+
+  document.getElementById("message").style.display = "block";
+  document.getElementById("name").style.display = "block";
+
+  const dialogue =
+    scene.dialogues[currentDialogue];
+
+  if(!dialogue){
+
+    moveToNextAvailableScene(currentScene+1);
+
+    return;
+  }
+
+  document.getElementById("name").textContent =
+    replacePlayerTags(dialogue.speaker || "");
+
+  document.getElementById("text").textContent =
+    replacePlayerTags(dialogue.text || "");
+
+  document.getElementById("love").textContent =
+    love;
+
+  savePlayProgress();
+
+}
+
+
+function goToNextSceneById(scene){
+
+  const nextId = String(scene?.nextSceneId || "").trim();
+
+  if(nextId){
+
+    const targetIndex = (playingStory?.scenes || []).findIndex(
+      target => String(target?.sceneId || "").trim() === nextId
+    );
+
+    if(targetIndex >= 0){
+      currentScene = targetIndex;
+      currentDialogue = 0;
+      savePlayProgress();
+      showScene();
+      return true;
+    }
+
+    toast("NEXT IDのSCENEが見つかりません");
+    return true;
+  }
+
+  return false;
+}
+
+let narrationTyping=false;
+let narrationTypeTimer=null;
+let narrationFullText="";
+
+function stopNarrationTypewriter(){
+  if(narrationTypeTimer){clearTimeout(narrationTypeTimer); narrationTypeTimer=null;}
+  narrationTyping=false;
+}
+
+function typeNarrationText(text){
+  stopNarrationTypewriter();
+  const el=document.getElementById("text");
+  const tap=document.querySelector("#message .tap");
+  narrationFullText=replacePlayerTags(text||"");
+  if(!el)return;
+  el.textContent="";
+  narrationTyping=true;
+  if(tap)tap.textContent="";
+  let i=0;
+  const tick=()=>{
+    if(i>=narrationFullText.length){narrationTyping=false;narrationTypeTimer=null;if(tap)tap.textContent="TAP";return;}
+    const ch=narrationFullText[i++];
+    el.textContent+=ch;
+    /* 地の文はゆっくり表示し、句読点では少し長く間を取る */
+    const delay=
+      (ch==="。"||ch==="、"||ch==="…"||ch==="！"||ch==="？")
+        ? 150
+        : 45;
+    narrationTypeTimer=setTimeout(tick,delay);
+  };
+  tick();
+}
+
+function finishNarrationTyping(){
+  if(!narrationTyping)return false;
+  stopNarrationTypewriter();
+  const el=document.getElementById("text");
+  const tap=document.querySelector("#message .tap");
+  if(el)el.textContent=narrationFullText;
+  if(tap)tap.textContent="TAP";
+  return true;
+}
+
+function nextDialogue(){
+
+  if(!playingStory){
+    return;
+  }
+
+  const scene =
+    playingStory.scenes?.[currentScene];
+
+  if(scene?.type === "narration" && narrationTyping){
+    finishNarrationTyping();
+    return;
+  }
+
+  if(!scene){
+    return;
+  }
+
+  /* =========================
+     PASSWORD SCENE
+  ========================= */
+
+  if(scene.type === "password"){
+
+    if(scenePasswordUnlockedIndex===currentScene){
+      scenePasswordUnlockedIndex=null;
+      return;
+    }
+
+    showScenePassword(scene);
+    return;
+  }
+
+
+  /* =========================
+     CHAT SCENE
+  ========================= */
+
+  if(scene.type === "chat"){
+
+    const messages =
+      Array.isArray(scene.messages)
+        ? scene.messages
+        : [];
+
+    /* メッセージがない場合 */
+    if(messages.length === 0){
+
+      document.getElementById(
+        "chatSceneLayer"
+      ).style.display = "none";
+
+      currentDialogue = 0;
+
+      if(goToNextSceneById(scene)){
+        return;
+      }
+
+      moveToNextAvailableScene(currentScene+1);
+
+      return;
+    }
+
+
+    /* 次のCHATメッセージへ */
+    currentDialogue++;
+
+
+    /* まだCHATメッセージが残っている */
+    if(currentDialogue < messages.length){
+
+      showChatScene();
+
+      return;
+    }
+
+
+    /* =========================
+       CHAT終了
+       → CHAT画面を消す
+       → 次のSCENEへ
+    ========================= */
+
+    document.getElementById(
+      "chatSceneLayer"
+    ).style.display = "none";
+
+    currentDialogue = 0;
+
+    if(goToNextSceneById(scene)){
+      return;
+    }
+
+    moveToNextAvailableScene(currentScene+1);
+
+    return;
+  }
+
+
+  /* =========================
+     NARRATION SCENE
+  ========================= */
+
+  if(scene.type === "narration"){
+
+    const narrations=
+      Array.isArray(scene.narrations)
+        ? scene.narrations
+        : [{text:scene.text||""}];
+
+    currentDialogue++;
+
+    if(currentDialogue<narrations.length){
+      showScene();
+      return;
+    }
+
+    stopNarrationTypewriter();
+    document.getElementById("name").style.display="none";
+    currentDialogue=0;
+
+    if(goToNextSceneById(scene)){
+      return;
+    }
+
+    moveToNextAvailableScene(currentScene+1);
+    return;
+  }
+
+
+  /* =========================
+     TEXT SCENE
+  ========================= */
+
+  if(scene.type === "text"){
+
+    const dialogues =
+      Array.isArray(scene.dialogues)
+        ? scene.dialogues
+        : [];
+
+if(
+  !Array.isArray(scene.dialogues) ||
+  scene.dialogues.length === 0
+){
+
+  currentDialogue = 0;
+
+  if(goToNextSceneById(scene)){
+    return;
+  }
+
+  moveToNextAvailableScene(currentScene+1);
+
+  return;
+}
+
+    const current =
+      dialogues[currentDialogue];
+
+    if(current){
+
+      love += Number(
+        current.love || 0
+      );
+
+    }
+
+    currentDialogue++;
+
+
+    /* まだセリフが残っている */
+    if(currentDialogue < dialogues.length){
+
+      showDialogue();
+
+      return;
+    }
+
+
+    /* TEXT終了 → 次のSCENE */
+
+    currentDialogue = 0;
+
+    if(goToNextSceneById(scene)){
+      return;
+    }
+
+    moveToNextAvailableScene(currentScene+1);
+
+    return;
+  }
+
+
+  /* =========================
+     CHOICE SCENE
+  ========================= */
+
+  if(scene.type === "choice"){
+
+    showScene();
+
+    return;
+  }
+
+
+  /* =========================
+     END SCENE
+  ========================= */
+
+  if(scene.type === "end"){
+
+    showScene();
+
+    return;
+  }
+
+
+  /* =========================
+     その他のSCENE
+     → 次へ進む
+  ========================= */
+
+  moveToNextAvailableScene(currentScene+1);
+}
+
+/* ==================================================
+   BACKGROUND
+================================================== */
+
+function showSceneBackground(media){
+
+  const image =
+    document.getElementById(
+      "backgroundImage"
+    );
+
+  const video =
+    document.getElementById(
+      "backgroundVideo"
+    );
+
+
+  image.style.display = "none";
+
+  video.style.display = "none";
+
+  image.removeAttribute("src");
+
+  video.pause();
+
+  video.removeAttribute("src");
+
+  video.load();
+
+  video.onended = null;
+
+
+  if(!media){
+
+    return;
+
+  }
+
+
+  /*
+    背景が動画の場合
+  */
+
+  if(
+    media.type &&
+    media.type.startsWith("video/")
+  ){
+
+    video.src = getMediaSource(media);
+
+    video.style.display = "block";
+
+    video.playsInline = true;
+
+    video.autoplay = true;
+
+
+    /*
+      現在のシーン
+    */
+
+    const scene =
+      playingStory?.scenes?.[currentScene];
+
+
+    /*
+      セリフがあるか確認
+    */
+
+    const hasDialogue =
+      Array.isArray(scene?.dialogues) &&
+      scene.dialogues.length > 0;
+
+
+    /*
+      セリフあり
+      ↓
+      ループ
+    */
+
+    if(hasDialogue){
+
+      video.loop = true;
+
+    }
+
+
+    /*
+      セリフなし
+      ↓
+      ループしない
+      ↓
+      動画終了で次のシーン
+    */
+
+    else{
+
+      video.loop = false;
+
+
+      video.onended = function(){
+
+        moveToNextAvailableScene(currentScene+1);
+
+      };
+
+    }
+
+
+    video.play().catch(()=>{});
+
+  }
+
+
+  /*
+    背景が画像の場合
+  */
+
+  else{
+
+    image.src = media.data;
+
+    image.style.display = "block";
+
+  }
+
+}
+
+/* ==================================================
+   CHARACTER
+================================================== */
+
+function showSceneCharacter(media){
+
+  const image=
+    document.getElementById(
+      "characterImage"
+    );
+
+  image.style.display="none";
+  image.removeAttribute("src");
+
+  if(!media)return;
+
+  if(
+    media.type &&
+    media.type.startsWith("image/")
+  ){
+
+    image.src=getMediaSource(media);
+    image.style.display="block";
+
+  }
+
+}
+
+
+/* ==================================================
+   VIDEO
+================================================== */
+
+function showSceneVideo(media){
+
+  const video =
+    document.getElementById(
+      "sceneVideo"
+    );
+
+
+  video.pause();
+
+  video.removeAttribute("src");
+
+  video.load();
+
+  video.style.display = "none";
+
+  video.onended = null;
+
+
+  if(!media){
+
+    return;
+
+  }
+
+
+  if(
+    !media.type ||
+    !media.type.startsWith("video/")
+  ){
+
+    return;
+
+  }
+
+
+  video.src = getMediaSource(media);
+
+  video.style.display = "block";
+
+  video.playsInline = true;
+
+  video.autoplay = true;
+
+  /*
+    ★ ループ動画でもBGMを止めない
+    動画の再生開始・ループ復帰時にBGMを確認するだけ。
+    BGM自体を停止・再生成はしない。
+  */
+  video.onplay = function(){
+    resumeStoryBGM();
+  };
+
+  video.onplaying = function(){
+    resumeStoryBGM();
+  };
+
+  /* ループ動画の開始でBGMを止めない。
+     iOSでAudioContextが一時停止した場合もここで復帰する。 */
+  resumeStoryBGM();
+
+
+  /*
+    現在のシーン
+  */
+
+  const scene =
+    playingStory?.scenes?.[currentScene];
+
+
+  /*
+    セリフがあるか確認
+  */
+
+  const hasDialogue =
+    Array.isArray(scene?.dialogues) &&
+    scene.dialogues.length > 0;
+
+
+  /*
+    セリフあり
+    ↓
+    ループ
+  */
+
+  if(hasDialogue){
+
+    video.loop = true;
+
+  }
+
+
+  /*
+    セリフなし
+    ↓
+    ループしない
+    ↓
+    動画終了で次のシーン
+  */
+
+  else{
+
+    video.loop = false;
+
+
+    video.onended = function(){
+
+      moveToNextAvailableScene(currentScene+1);
+
+    };
+
+  }
+
+
+  video.play().catch(()=>{});
+
+}
+
+function stopSceneVideo(){
+
+  const video=
+    document.getElementById(
+      "sceneVideo"
+    );
+
+  if(!video)return;
+
+  video.pause();
+
+  video.removeAttribute("src");
+
+  video.load();
+
+  video.style.display="none";
+
+}
+
+
+function stopAllGameMedia(){
+
+  [
+    "backgroundVideo",
+    "sceneVideo"
+  ].forEach(id=>{
+
+    const video=
+      document.getElementById(id);
+
+    if(!video)return;
+
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+    video.style.display="none";
+
+  });
+
+
+  [
+    "backgroundImage",
+    "characterImage"
+  ].forEach(id=>{
+
+    const image=
+      document.getElementById(id);
+
+    if(!image)return;
+
+    image.removeAttribute("src");
+
+    image.style.display="none";
+
+  });
+
+}
+
+
+/* ==================================================
+   CHOICES
+================================================== */
+
+function showChoices(choices){
+
+  const layer=
+    document.getElementById(
+      "choiceLayer"
+    );
+
+  layer.innerHTML=`
+
+    <div
+      style="
+      margin-bottom:6px;
+      letter-spacing:3px;">
+
+      どうする？
+
+    </div>
+
+  `;
+
+
+  choices.forEach(choice=>{
+
+    const button=
+      document.createElement("button");
+
+    button.className="choiceBtn";
+
+    button.textContent=
+      replacePlayerTags(choice.text || "");
+
+  button.onclick=()=>{
+
+  love += Number(
+    choice.love || 0
+  );
+
+  /* 選択した既存分岐だけを「次のシナリオ解放」の条件として記録。 */
+  const activeScene=playingStory?.scenes?.[currentScene];
+  const activeChoices=Array.isArray(activeScene?.choices) ? activeScene.choices : [];
+  const selectedChoiceIndex=Math.max(0,activeChoices.indexOf(choice));
+
+  currentDialogue=0;
+  layer.style.display="none";
+  savePlayProgress();
+
+  if(choice.targetSceneId){
+
+    goToSceneById(
+      choice.targetSceneId
+    );
+
+  }
+  else{
+
+    moveToNextAvailableScene(currentScene+1);
+
+  }
+
+};
+
+    layer.appendChild(button);
+
+  });
+
+
+  layer.style.display="flex";
+
+}
+
+
+/* ==================================================
+   END
+================================================== */
+
+function showEnd(scene){
+  /*
+    ENDに到達した瞬間にBGMを完全停止。
+    以後の動画イベントでは再開しない。
+  */
+  stopStoryBGM();
+  playingStory = null;
+
+
+
+  /* シナリオを最後まで読了したら通知を既読にする。
+     既読状態は「最初から」でリセットされる。 */
+  if(playingStory){
+    playingStory.notificationRead=true;
+  }
+  stopSceneVideo();
+
+  savePlayProgress(true);
+
+  let type=
+    scene?.endType||
+    "auto";
+
+
+  if(type==="auto"){
+
+    if(love>=10)
+      type="happy";
+
+    else if(love>=5)
+      type="normal";
+
+    else
+      type="bad";
+
+  }
+
+
+  const title=
+    document.getElementById(
+      "endTitle"
+    );
+
+  const text=
+    document.getElementById(
+      "endText"
+    );
+
+
+  if(type==="happy"){
+
+    title.textContent="HAPPY END";
+
+    text.textContent=
+      scene?.text||
+      "彼は優しく笑った。\n\n"+
+      "「これからも、ずっと一緒にいよう」";
+
+  }
+  else if(type==="normal"){
+
+    title.textContent="NORMAL END";
+
+    text.textContent=
+      scene?.text||
+      "楽しい時間は終わった。";
+
+  }
+  else{
+
+    title.textContent="BAD END";
+
+    text.textContent=
+      scene?.text||
+      "彼は少し寂しそうに笑った。";
+
+  }
+
+
+  const endTextElement=
+    document.getElementById("endText");
+
+  endTextElement.textContent=
+    replacePlayerTags(endTextElement.textContent);
+
+  document
+    .getElementById(
+      "endLayer"
+    )
+    .style.display="flex";
+
+}
+
+
+/* ==================================================
+   AUTO SAVE
+================================================== */
+
+async function savePlayProgress(
+  completed=false
+){
+
+  if(!playingStory)return;
+
+  /*
+    一度クリアしたシナリオは、
+    「最初から」で明示的にリセットするまで
+    completed=true を維持する。
+  */
+  const alreadyCleared=
+    !!(
+      playingStory.playProgress &&
+      playingStory.playProgress.completed
+    );
+
+  const keepCleared=
+    completed || alreadyCleared;
+
+  playingStory.playProgress={
+
+    scene:
+      currentScene,
+
+    dialogue:
+      currentDialogue,
+
+    love:
+      love,
+
+
+    completed:
+      keepCleared,
+
+    updatedAt:
+      Date.now()
+
+  };
+
+
+  try{
+
+    await saveToDB(
+      playingStory
+    );
+
+  }catch(error){
+
+    console.error(
+      "オートセーブ:",
+      error
+    );
+
+  }
+
+}
+
+
+/* ==================================================
+   VISIBILITY
+================================================== */
+
+document.addEventListener(
+  "visibilitychange",
+  ()=>{
+
+    if(
+      document.visibilityState==="hidden"
+    ){
+
+      savePlayProgress();
+
+    }
+
+  }
+);
+
+
+window.addEventListener(
+  "pagehide",
+  ()=>{
+
+    savePlayProgress();
+
+  }
+);
+
+
+/* ==================================================
+   INIT
+================================================== */
+
+async function init(){
+
+  try{
+
+    await openDB();
+
+  }catch(error){
+
+    console.error(error);
+
+    alert(
+      "データベースを開けませんでした。"
+    );
+
+  }
+
+}
+
+/* ==================================================
+   ZIP EXPORT / IMPORT
+================================================== */
+
+async function exportStoriesZip(){
+
+  if(typeof JSZip==="undefined"){
+    alert("ZIP機能を読み込めませんでした。");
+    return;
+  }
+
+  try{
+
+    let currentStories = await getStories();
+
+    /* 編集中なら、DBより現在の編集内容を優先 */
+    if(editingStory && editingStory.id){
+
+      const index =
+        currentStories.findIndex(
+          story => story.id === editingStory.id
+        );
+
+      if(index >= 0){
+        currentStories[index] = editingStory;
+      }else{
+        currentStories.push(editingStory);
+      }
+
+    }
+
+    if(
+      !Array.isArray(currentStories) ||
+      currentStories.length === 0
+    ){
+      alert("エクスポートするシナリオがありません。");
+      return;
+    }
+    toast("ZIPを作成しています…");
+
+    const zip = new JSZip();
+/*
+      重要：
+      以前の
+        JSON.parse(JSON.stringify(currentStories))
+      は動画dataURLを丸ごと複製するため、
+      iPhone/Safariでは大きな動画ほどメモリ不足になりやすい。
+
+      今回は元データを直接走査し、
+      メディアはZIPへ直接入れ、
+      scenario.json用のコピーにはdataを入れない。
+    */
+
+    let mediaCount = 0;
+
+    const exportedStories = [];
+
+    for(
+      let storyIndex = 0;
+      storyIndex < currentStories.length;
+      storyIndex++
+    ){
+
+      const source =
+        currentStories[storyIndex];
+
+      const copied =
+        await buildZipData(
+          source,
+          "media/story_"+storyIndex,
+          zip,
+          ()=>{
+            mediaCount++;
+          }
+        );
+
+      exportedStories.push(copied);
+
+      /* 大きな処理を1件ごとにブラウザへ返す */
+      await new Promise(
+        resolve => setTimeout(resolve,0)
+      );
+
+    }
+
+    zip.file(
+      "scenario.json",
+      JSON.stringify(
+        {
+          format:"OTOME_STORY_ZIP",
+          version:5,
+          stories:exportedStories},
+        null,
+        2
+      ),
+      {
+        compression:"STORE"
+      }
+    );
+
+    /*
+      動画・画像・ZIP本体を圧縮しない。
+      圧縮処理によるiPhoneのメモリ使用量を抑える。
+    */
+    const blob =
+      await zip.generateAsync(
+        {
+          type:"blob",
+          compression:"STORE",
+          streamFiles:true
+        },
+        metadata => {
+
+          if(
+            metadata &&
+            typeof metadata.percent === "number" &&
+            metadata.percent % 20 < 1
+          ){
+            toast(
+              "ZIP作成中… "+
+              Math.floor(metadata.percent)+
+              "%"
+            );
+          }
+
+        }
+      );
+
+    const url =
+      URL.createObjectURL(blob);
+
+    const a =
+      document.createElement("a");
+
+    a.href = url;
+    a.download =
+      "otome-story-"+Date.now()+".zip";
+
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    setTimeout(
+      ()=>{
+        URL.revokeObjectURL(url);
+      },
+      30000
+    );
+
+    toast(
+      "ZIPを保存しました"+
+      (mediaCount
+        ? "（メディア "+mediaCount+"個）"
+        : "")
+    );
+
+  }catch(error){
+
+    console.error(
+      "ZIP EXPORT ERROR:",
+      error
+    );
+
+    alert(
+      "ZIPのエクスポートに失敗しました。\n\n"+
+      (error?.message || error)
+    );
+
+  }
+
+}
+
+
+/*
+  元のシナリオを再帰的にコピーしながら、
+  data URLメディアだけをZIPへ移す。
+
+  ポイント：
+  - 巨大な動画dataURLをJSON.stringifyで複製しない
+  - ZIPには元のBase64文字列を直接渡す
+  - scenario.json側にはdata:"" + zipPathだけを残す
+  - 元ファイル名と拡張子を保持する
+*/
+async function buildZipData(
+  value,
+  basePath,
+  zip,
+  onMedia
+){
+
+  if(
+    value === null ||
+    value === undefined
+  ){
+    return value;
+  }
+
+  if(
+    typeof value === "string" ||
+    typeof value === "number" ||
+    typeof value === "boolean"
+  ){
+    return value;
+  }
+
+  if(Array.isArray(value)){
+
+    const result=[];
+
+    for(
+      let i=0;
+      i<value.length;
+      i++
+    ){
+
+      result.push(
+        await buildZipData(
+          value[i],
+          basePath+"/"+i,
+          zip,
+          onMedia
+        )
+      );
+
+    }
+
+    return result;
+  }
+
+  if(typeof value !== "object"){
+    return null;
+  }
+
+  /* IndexedDBからArrayBufferとして戻った動画にも対応 */
+  if(
+    typeof ArrayBuffer !== "undefined" &&
+    value instanceof ArrayBuffer
+  ){
+    const ext = ".bin";
+    const path = basePath+"/media_"+Date.now()+"_"+Math.random().toString(36).slice(2,8)+ext;
+    zip.file(path, value, {compression:"STORE"});
+    if(onMedia) onMedia();
+    return {
+      type:"application/octet-stream",
+      name:path.split("/").pop(),
+      data:"",
+      zipPath:path
+    };
+  }
+
+  /*
+    Blob/Fileそのものが残っていた場合にも対応。
+    通常の現在のアプリではdata URL形式だが、
+    将来Blob保存へ変更してもZIPに入れられる。
+  */
+  if(
+    typeof Blob !== "undefined" &&
+    value instanceof Blob
+  ){
+
+    const mediaIndex =
+      Date.now()+"_"+Math.random()
+        .toString(36)
+        .slice(2,8);
+
+    const ext =
+      blobExtension(value.type);
+
+    const path =
+      basePath+
+      "/media_"+mediaIndex+
+      ext;
+
+    zip.file(
+      path,
+      value,
+      {
+        binary:true,
+        compression:"STORE"
+      }
+    );
+
+    if(onMedia) onMedia();
+
+    return {
+      type:value.type || "application/octet-stream",
+      name:"media_"+mediaIndex+ext,
+      data:"",
+      zipPath:path
+    };
+  }
+
+  /* IndexedDBのArrayBuffer動画をZIPへ戻す */
+  if(
+    value &&
+    typeof value.data !== "undefined" &&
+    typeof ArrayBuffer !== "undefined" &&
+    value.data instanceof ArrayBuffer
+  ){
+    let originalName =
+      (typeof value.name === "string" && value.name.trim())
+      ? value.name.trim()
+      : "media.mp4";
+
+    originalName = originalName
+      .replace(/[\/\\:*?"<>|]/g,"_")
+      .trim().slice(0,180) || "media.mp4";
+
+    if(!/\.[a-zA-Z0-9]{2,8}$/.test(originalName)){
+      originalName += blobExtension(value.type || "video/mp4");
+    }
+
+    let mediaPath=basePath+"/"+originalName;
+    let n=2;
+    while(zip.file(mediaPath)){
+      const dot=originalName.lastIndexOf(".");
+      const stem=dot>0?originalName.slice(0,dot):originalName;
+      const ext=dot>0?originalName.slice(dot):"";
+      mediaPath=basePath+"/"+stem+"_"+n+ext;
+      n++;
+    }
+
+    zip.file(mediaPath,value.data,{compression:"STORE"});
+    if(onMedia) onMedia();
+
+    const result={};
+    for(const key of Object.keys(value)){
+      if(key==="data"){ result.data=""; continue; }
+      if(key==="zipPath"){ continue; }
+      result[key]=value[key];
+    }
+    result.zipPath=mediaPath;
+    return result;
+  }
+
+  /*
+    media object:
+      { name, type, size, data: Blob }
+    または data URL。
+    動画はBlobのままZIPへ入れる。
+  */
+  if(
+    value &&
+    typeof value.data !== "undefined" &&
+    typeof Blob !== "undefined" &&
+    value.data instanceof Blob
+  ){
+
+    let originalName =
+      (typeof value.name === "string" && value.name.trim())
+      ? value.name.trim()
+      : "media";
+
+    originalName = originalName
+      .replace(/[\/\\:*?"<>|]/g,"_")
+      .trim()
+      .slice(0,180) || "media";
+
+    if(!/\.[a-zA-Z0-9]{2,8}$/.test(originalName)){
+      originalName += blobExtension(value.type || value.data.type);
+    }
+
+    let mediaPath=basePath+"/"+originalName;
+    if(zip.file(mediaPath)){
+      const dot=originalName.lastIndexOf(".");
+      const stem=dot>0?originalName.slice(0,dot):originalName;
+      const ext=dot>0?originalName.slice(dot):"";
+      let n=2;
+      do{ mediaPath=basePath+"/"+stem+"_"+n+ext; n++; }while(zip.file(mediaPath));
+    }
+
+    zip.file(mediaPath,value.data,{compression:"STORE"});
+    if(onMedia) onMedia();
+
+    const result={};
+    for(const key of Object.keys(value)){
+      if(key==="data"){ result.data=""; continue; }
+      if(key==="zipPath"){ continue; }
+      result[key]=value[key];
+    }
+    result.zipPath=mediaPath;
+    return result;
+  }
+
+  if(
+    typeof value.data === "string" &&
+    value.data.startsWith("data:")
+  ){
+
+    const dataURL =
+      value.data;
+
+    const comma =
+      dataURL.indexOf(",");
+
+    if(comma < 0){
+      throw new Error(
+        "メディアデータの形式が壊れています。"
+      );
+    }
+
+    const header =
+      dataURL.slice(0,comma);
+
+    const body =
+      dataURL.slice(comma+1);
+
+    let originalName =
+      (
+        typeof value.name === "string" &&
+        value.name.trim()
+      )
+      ?
+      value.name.trim()
+      :
+      "media";
+
+    /*
+      ファイル名を安全化。
+      日本語は削らず、ZIP側で扱えるよう
+      パス区切りだけ除去する。
+    */
+    originalName =
+      originalName
+        .replace(/[\/\\:*?"<>|]/g,"_")
+        .trim()
+        .slice(0,180);
+
+    if(!originalName){
+      originalName="media";
+    }
+
+    /*
+      拡張子がない場合はMIMEから付ける。
+    */
+    if(
+      !/\.[a-zA-Z0-9]{2,8}$/.test(
+        originalName
+      )
+    ){
+
+      const mime =
+        (
+          typeof value.type === "string" &&
+          value.type
+        )
+        ?
+        value.type.toLowerCase()
+        :
+        (
+          header
+            .split(":")[1]
+            ?.split(";")[0]
+            ?.toLowerCase()
+          || ""
+        );
+
+      originalName +=
+        blobExtension(mime);
+
+    }
+
+    let mediaPath =
+      basePath+"/"+originalName;
+
+    /*
+      同名ファイルがあれば連番。
+    */
+    if(zip.file(mediaPath)){
+
+      const dot =
+        originalName.lastIndexOf(".");
+
+      const stem =
+        dot > 0
+        ?
+        originalName.slice(0,dot)
+        :
+        originalName;
+
+      const ext =
+        dot > 0
+        ?
+        originalName.slice(dot)
+        :
+        "";
+
+      let n=2;
+
+      do{
+
+        mediaPath =
+          basePath+
+          "/"+
+          stem+
+          "_"+
+          n+
+          ext;
+
+        n++;
+
+      }while(zip.file(mediaPath));
+
+    }
+
+    /*
+      Base64ならatobしない。
+      JSZipに直接渡すことで巨大Uint8Arrayを作らない。
+    */
+    if(/;base64/i.test(header)){
+
+      zip.file(
+        mediaPath,
+        body,
+        {
+          base64:true,
+          binary:true,
+          compression:"STORE"
+        }
+      );
+
+    }else{
+
+      const mime =
+        header
+          .slice(5)
+          .split(";")[0]
+          .trim()
+        ||
+        "application/octet-stream";
+
+      let decoded;
+
+      try{
+        decoded =
+          decodeURIComponent(body);
+      }catch(e){
+        decoded=body;
+      }
+
+      zip.file(
+        mediaPath,
+        new Blob(
+          [
+            new TextEncoder()
+              .encode(decoded)
+          ],
+          {type:mime}
+        ),
+        {
+          compression:"STORE"
+        }
+      );
+
+    }
+
+    if(onMedia) onMedia();
+
+    /*
+      scenario.jsonには動画本体を残さない。
+    */
+    const result={};
+
+    for(
+      const key of Object.keys(value)
+    ){
+
+      if(key==="data"){
+        result.data="";
+        continue;
+      }
+
+      if(key==="zipPath"){
+        continue;
+      }
+
+      result[key]=value[key];
+
+    }
+
+    result.zipPath =
+      mediaPath;
+
+    return result;
+  }
+
+  const result={};
+
+  for(
+    const key of Object.keys(value)
+  ){
+
+    result[key] =
+      await buildZipData(
+        value[key],
+        basePath+"/"+safeZipPart(key),
+        zip,
+        onMedia
+      );
+
+  }
+
+  return result;
+}
+
+
+function blobExtension(type){
+
+  const mime =
+    String(type || "")
+      .toLowerCase()
+      .split(";")[0]
+      .trim();
+
+  const map={
+
+    "video/mp4":".mp4",
+    "video/webm":".webm",
+    "video/quicktime":".mov",
+    "video/x-m4v":".m4v",
+    "video/ogg":".ogv",
+
+    "audio/mpeg":".mp3",
+    "audio/mp4":".m4a",
+    "audio/aac":".aac",
+    "audio/wav":".wav",
+    "audio/ogg":".ogg",
+    "audio/webm":".weba",
+
+    "image/png":".png",
+    "image/jpeg":".jpg",
+    "image/webp":".webp",
+    "image/gif":".gif"
+
+  };
+
+  return map[mime] || ".bin";
+}
+
+
+/* 旧コードとの互換用 */
+function zipAllMedia(
+  value,
+  basePath,
+  zip,
+  state={count:0}
+){
+
+  return buildZipData(
+    value,
+    basePath,
+    zip,
+    ()=>{
+      state.count++;
+      if(typeof state.onMedia==="function"){
+        state.onMedia();
+      }
+    }
+  );
+
+}
+
+
+function safeZipPart(value){
+
+  return String(value)
+    .replace(/[^a-zA-Z0-9_-]/g,"_")
+    .slice(0,80) ||
+    "item";
+
+}
+
+
+/* 旧コードとの互換用 */
+function dataURLToBlob(dataURL){
+
+  if(
+    typeof dataURL!=="string" ||
+    !dataURL.startsWith("data:")
+  ){
+    throw new Error(
+      "メディアデータが正しいdata URLではありません。"
+    );
+  }
+
+  const comma =
+    dataURL.indexOf(",");
+
+  if(comma<0){
+    throw new Error(
+      "メディアデータの形式が壊れています。"
+    );
+  }
+
+  const header =
+    dataURL.slice(0,comma);
+
+  const body =
+    dataURL.slice(comma+1);
+
+  const mimeMatch =
+    header.match(
+      /^data:([^;]+)/
+    );
+
+  const mime =
+    mimeMatch?.[1] ||
+    "application/octet-stream";
+
+  let bytes;
+
+  if(/;base64/i.test(header)){
+
+    const binary =
+      atob(body);
+
+    bytes =
+      new Uint8Array(
+        binary.length
+      );
+
+    for(
+      let i=0;
+      i<binary.length;
+      i++
+    ){
+      bytes[i]=
+        binary.charCodeAt(i);
+    }
+
+  }else{
+
+    bytes =
+      new TextEncoder()
+        .encode(
+          decodeURIComponent(body)
+        );
+
+  }
+
+  return {
+    blob:
+      new Blob(
+        [bytes],
+        {type:mime}
+      ),
+    mime:mime
+  };
+
+}
+
+/* ==================================================
+   ZIP IMPORT
+   - scenario.json を読み込む
+   - ZIP内メディアを復元
+   - 同じ作品は最新版で上書き更新
+   - 初回だけ新規追加
+   - 既存IDが同じでも「既存作品」として更新
+================================================== */
+const storyZipInput = document.getElementById("storyZipInput");
+
+if(storyZipInput){
+  storyZipInput.addEventListener("change", async function(){
+
+    const input = this;
+    const file = input.files && input.files[0];
+    if(!file) return;
+
+    try{
+      if(typeof JSZip === "undefined"){
+        throw new Error("ZIP機能を読み込めませんでした。");
+      }
+
+      toast("ZIPを読み込んでいます…");
+
+      const zip = await JSZip.loadAsync(file, {
+        createFolders:false,
+        checkCRC32:false
+      });
+
+      /* scenario.json はZIPの直下を優先し、無ければ名前だけで検索 */
+      let jsonFile = zip.file("scenario.json");
+      if(!jsonFile){
+        const jsonEntry = Object.keys(zip.files).find(name =>
+          !zip.files[name].dir &&
+          normalizeZipPath(name).split("/").pop().toLowerCase() === "scenario.json"
+        );
+        if(jsonEntry) jsonFile = zip.files[jsonEntry];
+      }
+
+      if(!jsonFile){
+        throw new Error("ZIP内に scenario.json がありません。");
+      }
+
+      const jsonText = await jsonFile.async("text");
+      let data;
+      try{
+        data = JSON.parse(jsonText);
+      }catch(error){
+        throw new Error("scenario.jsonを読み込めませんでした。JSONが壊れています。");
+      }
+
+      if(!data || data.format !== "OTOME_STORY_ZIP"){
+        throw new Error("このアプリでエクスポートしたZIPではありません。");
+      }
+
+      if(!Array.isArray(data.stories)){
+        throw new Error("scenario.jsonにstoriesがありません。");
+      }
+
+      if(data.stories.length === 0){
+        throw new Error("ZIP内にシナリオがありません。");
+      }
+
+      /* 先に現在のDBを取得。保存中に一覧が変わらないようにする */
+      const currentStories = await getStories();
+      const byId = new Map();
+      const bySourceId = new Map();
+
+      for(const story of currentStories){
+        if(!story) continue;
+        if(story.id !== undefined && story.id !== null){
+          byId.set(String(story.id), story);
+        }
+        if(story.sourceStoryId !== undefined && story.sourceStoryId !== null){
+          const sid = String(story.sourceStoryId).trim();
+          if(sid) bySourceId.set(sid, story);
+        }
+      }
+
+      const zipSourceIds = new Set();
+      let addedCount = 0;
+      let updatedCount = 0;
+
+      for(let i=0; i<data.stories.length; i++){
+        const original = data.stories[i];
+        if(!original || typeof original !== "object") continue;
+
+        const sourceId =
+          original.id !== undefined && original.id !== null
+            ? String(original.id)
+            : "";
+
+        /* ZIP内に同じ元作品が2個入っていた場合だけ重複防止 */
+        if(sourceId && zipSourceIds.has(sourceId)) continue;
+        if(sourceId) zipSourceIds.add(sourceId);
+
+        /*
+          sourceStoryIdを最優先。
+          その次に元IDを見て更新対象を探す。
+        */
+        const existing =
+          (sourceId && bySourceId.get(sourceId)) ||
+          (sourceId && byId.get(sourceId)) ||
+          null;
+
+        const story = cloneForImport(original);
+
+        if(existing){
+          if(existing.editPasswordHash){
+            const password=prompt("🔒 既存の作品「"+String(existing.title||"")+"」は編集ロックされています。\\n上書きするには編集パスワードを入力してください。");
+            if(password===null) continue;
+            const hash=await hashEditPassword(password);
+            if(hash!==existing.editPasswordHash){
+              alert("編集パスワードが違うため、「"+String(existing.title||"")+"」は上書きしませんでした。");
+              continue;
+            }
+          }
+          /* 同じ作品なのでIDは現在DBのIDを維持して上書き */
+          story.id = existing.id;
+          story.sourceStoryId = sourceId || existing.sourceStoryId || String(existing.id);
+          updatedCount++;
+        }else{
+          /* 新規作品。元IDとの衝突を避けるため必ず新しいIDを発行 */
+          let newId;
+          do{
+            newId = "story_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2,10);
+          }while(byId.has(String(newId)));
+
+          story.id = newId;
+          if(sourceId) story.sourceStoryId = sourceId;
+          addedCount++;
+        }
+
+        /* インポートは「最新版を保存」なので通知・進行状態もZIP側を基本とする */
+        if(!Object.prototype.hasOwnProperty.call(story,"isNew")) story.isNew = true;
+        story.isNew = true;
+
+        toast("メディアを復元しています… ("+(i+1)+"/"+data.stories.length+")");
+
+        /* ZIP内のzipPathを実データへ戻す */
+        await restoreZipMedia(story, zip);
+
+        /* 旧形式との互換処理 */
+        normalizeStory(story);
+
+        /* IndexedDBのkeyPath=idなので、同じIDなら確実に更新 */
+        await saveToDB(story);
+
+        byId.set(String(story.id), story);
+        if(story.sourceStoryId !== undefined && story.sourceStoryId !== null){
+          const sid = String(story.sourceStoryId).trim();
+          if(sid) bySourceId.set(sid, story);
+        }
+
+        await new Promise(resolve => setTimeout(resolve, 0));
+      }
+
+      /* DBを正として画面を完全更新 */
+      stories = await getStories();
+      renderStories();
+
+      const messages = [];
+      if(addedCount) messages.push("新規追加 "+addedCount+"件");
+      if(updatedCount) messages.push("最新版に更新 "+updatedCount+"件");
+
+      toast(
+        messages.length
+          ? "インポート完了："+messages.join(" / ")
+          : "インポートするシナリオがありません。"
+      );
+
+    }catch(error){
+      console.error("ZIP IMPORT ERROR:", error);
+      alert(
+        "ZIPのインポートに失敗しました。\n\n"+
+        (error && error.message ? error.message : String(error))
+      );
+    }finally{
+      /* 同じZIPを続けて選び直してもchangeが発火するようにする */
+      input.value = "";
+    }
+  });
+}
+
+/* ==================================================
+   IMPORT COPY
+   JSON.stringify/parseではBlobを安全に扱えないため、
+   JSONデータは再帰的にコピーし、Blobだけはそのまま保持。
+================================================== */
+function cloneForImport(value){
+  if(value === null || value === undefined) return value;
+
+  if(typeof Blob !== "undefined" && value instanceof Blob){
+    return value;
+  }
+
+  if(typeof value !== "object") return value;
+
+  if(Array.isArray(value)){
+    return value.map(item => cloneForImport(item));
+  }
+
+  const result = {};
+  for(const key of Object.keys(value)){
+    result[key] = cloneForImport(value[key]);
+  }
+  return result;
+}
+
+
+/* ==================================================
+   ZIP MEDIA RESTORE
+================================================== */
+async function restoreZipMedia(value, zip){
+  if(value === null || value === undefined) return;
+
+  if(Array.isArray(value)){
+    for(const item of value){
+      await restoreZipMedia(item, zip);
+    }
+    return;
+  }
+
+  if(typeof value !== "object") return;
+
+  if(typeof value.zipPath === "string" && value.zipPath.trim()){
+    const requestedPath = value.zipPath.trim();
+    const file = findZipFile(zip, requestedPath);
+
+    if(!file){
+      throw new Error(
+        "ZIP内のメディアが見つかりません。\n"+
+        requestedPath
+      );
+    }
+
+    const mime =
+      String(value.type || guessMimeFromPath(requestedPath) || "application/octet-stream")
+        .split(";")[0]
+        .trim()
+        .toLowerCase();
+
+    /*
+      iPhone/SafariでIndexedDBへBlobをネスト保存すると
+      動画だけ復元できないケースを避けるため、
+      動画はArrayBufferとして保存する。
+      再生時にgetMediaSource()がBlob URLへ変換する。
+    */
+    if(mime.startsWith("video/")){
+      value.type = mime || "video/mp4";
+      value.data = await file.async("arraybuffer");
+    }else{
+      const blob = await file.async("blob");
+      value.type = mime || blob.type || "application/octet-stream";
+      value.data = await blobToDataURL(blob);
+    }
+
+    delete value.zipPath;
+  }
+
+  /* dataそのものは再帰処理しない */
+  for(const key of Object.keys(value)){
+    if(key === "data" || key === "zipPath") continue;
+    await restoreZipMedia(value[key], zip);
+  }
+}
+
+
+/* ==================================================
+   ZIP FILE FIND
+   zipPathが少し違う場合にも復元できるようにする。
+================================================== */
+function findZipFile(zip, requestedPath){
+  let file = zip.file(requestedPath);
+  if(file) return file;
+
+  const normalized = normalizeZipPath(requestedPath);
+  file = zip.file(normalized);
+  if(file) return file;
+
+  const names = Object.keys(zip.files);
+
+  /* 先頭の ./ を無視 */
+  const match = names.find(name =>
+    !zip.files[name].dir &&
+    normalizeZipPath(name) === normalized
+  );
+
+  if(match) return zip.files[match];
+
+  /* 最後の手段：ファイル名だけ一致 */
+  const basename = normalized.split("/").pop();
+  const sameName = names.find(name =>
+    !zip.files[name].dir &&
+    normalizeZipPath(name).split("/").pop() === basename
+  );
+
+  return sameName ? zip.files[sameName] : null;
+}
+
+function normalizeZipPath(path){
+  return String(path || "")
+    .replace(/\\/g,"/")
+    .replace(/^\.\//,"")
+    .replace(/\/+/g,"/");
+}
+
+function guessMimeFromPath(path){
+  const ext =
+    String(path || "")
+      .split("?")[0]
+      .split(".")
+      .pop()
+      .toLowerCase();
+
+  const map = {
+    mp4:"video/mp4",
+    m4v:"video/x-m4v",
+    mov:"video/quicktime",
+    webm:"video/webm",
+    ogv:"video/ogg",
+    mp3:"audio/mpeg",
+    m4a:"audio/mp4",
+    aac:"audio/aac",
+    wav:"audio/wav",
+    ogg:"audio/ogg",
+    png:"image/png",
+    jpg:"image/jpeg",
+    jpeg:"image/jpeg",
+    webp:"image/webp",
+    gif:"image/gif"
+  };
+
+  return map[ext] || "application/octet-stream";
+}
+
+function blobToDataURL(blob){
+  return new Promise((resolve,reject)=>{
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(
+      reader.error || new Error("メディアの読み込みに失敗しました。")
+    );
+    reader.readAsDataURL(blob);
+  });
+}
+
+
+init();
+
+</script>
+
+</body>
+</html>
